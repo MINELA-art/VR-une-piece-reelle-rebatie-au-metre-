@@ -20,7 +20,7 @@ Origine du repère : À compléter (ex. coin de la porte d'entrée, au sol). Axe
 
 ### Relevés lus sur les photos du 3 décembre 2026
 
-Lecture au bord du boîtier du mètre ruban. **À la valeur lue s'ajoute la longueur du boîtier** (souvent 7 à 8 cm, inscrite sur le boîtier : à vérifier sur le vôtre). **Ce que chaque mesure couvre est à confirmer par l'équipe.**
+Lecture au bord du boîtier du mètre ruban. **À la valeur lue s'ajoute la longueur du boîtier** (souvent 7 à 8 cm, inscrite sur le boîtier : à vérifier sur le vôtre). **Ce que chaque mesure couvre est à confirmer par l'équipe.** Ces relevés ne servent plus à construire la scène : ce sont les cotes mesurées ci-dessous qui font foi.
 
 | # | Photo | Valeur lue (cm) | + boîtier | Ce que la mesure couvre (à confirmer) |
 |---|---|---|---|---|
@@ -29,25 +29,42 @@ Lecture au bord du boîtier du mètre ruban. **À la valeur lue s'ajoute la long
 | C | 17.59.46 | ≈ 499 | ≈ 5,06 m ? | Au-dessus du four en briques, jusqu'au mur côté tôle rouge |
 | D | 17.59.47 (3) | ≈ 404 | ≈ 4,11 m ? | Depuis le poteau près des plaques perforées |
 
-### Cotes exigées (au moins 10, au mètre ruban, à 2 cm près)
+### Cotes mesurées au mètre ruban (19 cotes)
 
-| # | Cote | Mesure réelle (m) | Mesure dans la scène (m) | Écart (cm) |
-|---|---|---|---|---|
-| 1 | Longueur du fournil | | | |
-| 2 | Largeur du fournil | | | |
-| 3 | Hauteur sous les poutres de la toiture | | | |
-| 4 | Porte : largeur et hauteur | | | |
-| 5 | Four en briques : longueur × profondeur × hauteur | | | |
-| 6 | Four : position (distance aux deux murs les plus proches) | | | |
-| 7 | Pétrin en bois : longueur × largeur × hauteur | | | |
-| 8 | Laminoir / table à rouleau : dimensions | | | |
-| 9 | Table de façonnage (table métallique) : dimensions | | | |
-| 10 | Grandes étagères à pains : longueur × profondeur × hauteur | | | |
-| 11 | Poteaux en bois : section et position | | | |
-| 12 | Distance pétrin → table de façonnage | | | |
-| 13 | Distance table → four | | | |
+Mesures de l'équipe. La colonne « scène » se remplit une fois la pièce construite, avec le mètre virtuel.
+
+| # | Élément | Cote | Méthode | Mesure réelle (m) | Mesure dans la scène (m) | Écart (cm) |
+|---|---|---|---|---|---|---|
+| 1 | Pièce | Longueur | du mur gauche au mur droit | 6,50 | | |
+| 2 | Pièce | Largeur | du mur du fond au mur de la porte | 5,50 | | |
+| 3 | Pièce | Hauteur du plafond | du sol au plafond, mètre ruban vertical | 3,50 | | |
+| 4 | Porte | Largeur | entre les deux montants | 1,50 | | |
+| 5 | Porte | Hauteur | du sol au haut de la porte | 2,20 | | |
+| 6 | Pétrin (fixe) | Longueur | de l'avant à l'arrière | 1,20 | | |
+| 7 | Pétrin (fixe) | Largeur | d'un côté à l'autre | 0,80 | | |
+| 8 | Pétrin (fixe) | Hauteur | du sol au haut du pétrin | 1,20 | | |
+| 9 | Four (fixe) | Longueur | de l'avant à l'arrière | 2,00 | | |
+| 10 | Four (fixe) | Largeur | d'un côté à l'autre | 1,50 | | |
+| 11 | Four (fixe) | Hauteur | du sol au haut du four | 2,00 | | |
+| 12 | Table | Longueur | de l'avant à l'arrière | 2,50 | | |
+| 13 | Table | Largeur | d'un côté à l'autre | 1,00 | | |
+| 14 | Table | Hauteur | du sol au plateau | 0,90 | | |
+| 15 | Étagères | Longueur | de l'avant à l'arrière | 2,00 | | |
+| 16 | Étagères | Profondeur | du mur à l'avant des étagères | 0,60 | | |
+| 17 | Étagères | Hauteur | du sol au haut | 2,00 | | |
+| 18 | Distance | Pétrin → table | entre le pétrin et la table | 1,50 | | |
+| 19 | Distance | Table → four | entre la table et le four | 1,80 | | |
 
 Tolérance exigée : 2 cm. Un mètre virtuel posé dans la scène le montre (capture : À compléter).
+
+### Encore à relever pour placer les meubles
+
+Les cotes ci-dessus donnent les tailles, pas les positions. Pour construire la scène, il faut aussi :
+
+- la position de la porte sur son mur (distance au coin le plus proche) ;
+- la position du four et du pétrin (distance aux deux murs les plus proches) ;
+- la position des étagères et de la table ;
+- les poteaux en bois : section et position.
 
 ## Inventaire vu sur les photos
 
@@ -63,19 +80,6 @@ Tolérance exigée : 2 cm. Un mètre virtuel posé dans la scène le montre (cap
 | Châssis en bois pour grilles | 17.59.48 (2) | Déplaçable |
 | Foyer de friture (deux poêles) et bacs de beignets | 17.59.50 | À décider |
 | Poteaux en bois porteurs, toiture en tôle sur charpente | 17.59.46 (2), 17.59.48, vidéo 17.59.49 | Fixe (structure) |
-
-## Estimations provisoires pour la maquette
-
-Ces valeurs ne servent qu'à monter une première scène en attendant les vraies cotes. **Elles ne sont pas des mesures** et ne doivent pas apparaître comme telles dans le tableau des cotes ni dans MESURES.md.
-
-| Élément | Estimation |
-|---|---|
-| Pièce | environ 8 × 6 m au sol, environ 2,5 m sous les poutres (d'après A, C et les photos larges) |
-| Four | environ 5 m de long, 1,2 à 1,5 m de profondeur, 1,2 m de haut (d'après C) |
-| Pétrin | environ 1,5 × 0,7 m, 0,8 m de haut |
-| Tables de laminoir | environ 1,2 × 0,8 m, 0,9 m de haut |
-| Étagères à pains | environ 2 × 0,6 m, 1,8 à 2 m de haut |
-| Passage entre poteau et étagères | environ 2,9 m (d'après B) |
 
 ## Photos
 
