@@ -1,0 +1,29 @@
+# Kits Nkentseu : jamais dans le dépôt
+kits/
+Kits/
+NK*-windows-*/
+*.zip
+
+# Sorties de construction
+Build/
+build/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.a
+*.o
+
+# Médias lourds : dans la release
+*.mp4
+*.mov
+*.mkv
+
+# Éditeurs / système
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

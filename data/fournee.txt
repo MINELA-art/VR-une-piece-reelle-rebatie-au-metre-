@@ -1,0 +1,3 @@
+# Une fournée : un poste par ligne, dans l'ordre.
+# La personne servie peut modifier ce fichier.
+# Format : <poste> <durée en secondes>   (format à confirmer par l'équipe)
