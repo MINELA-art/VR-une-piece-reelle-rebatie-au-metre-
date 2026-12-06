@@ -1,21 +1,13 @@
 # Équipe
 
-| Membre | Matricule | Modules dont il ou elle est responsable |
-|---|---|---|
-| POUFA MESMINE ORNELA | À compléter | À compléter |
-| FOMENE FOGUE BIDIAS WILLIAM | À compléter | À compléter |
+| Membre | Matricule |
+|--------|-----------|
+| POUFA MESMINE ORNELA | 23P007 |
+| FOMENE FOGUE BIDIAS WILLIAM | 23P100 |
 
-## Répartition des modules (arrêtée en S1)
+## Qui est responsable de quoi
 
-| Module | Dossier | Responsable |
-|---|---|---|
-| La pièce aux cotes, le mètre virtuel | `src/piece/` | À compléter |
-| La tête, les deux yeux, la cadence | `src/piece/` | À compléter |
-| Objets saisis et posés, four et pétrin fixes | `src/interaction/` | À compléter |
-| Déplacement | `src/interaction/` | À compléter |
-| Trajet enregistré, lissé, dessiné au sol, mesuré | `src/interaction/` | À compléter |
-| Fournée lue dans un fichier | `src/interaction/` | À compléter |
-| Panneau dans l'espace, comparaison des arrangements | `src/interface/` | À compléter |
-| Son placé | `src/interface/` | À compléter |
-| Sauvegarde et rechargement de l'arrangement | `src/piece/` | À compléter |
-| Paquet Windows, release | — | À compléter |
+- `src/piece/` (la pièce aux cotes, la règle d'un mètre, la tête et les deux yeux, le temps d'image) : Ornela
+- `src/interaction/` (objets saisis et posés, déplacement, trajet de la fournée) : William
+- `src/interface/` (panneau dans l'espace, son placé, comparaison des arrangements) : Ornela et William
+- `docs/PIECE.md` (cotes et photos) : Ornela et William

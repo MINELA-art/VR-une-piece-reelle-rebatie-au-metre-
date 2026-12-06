@@ -1,0 +1,19 @@
+from Jenga import *
+
+# Kits Nkentseu 1.0.0 (non versionnés) : dossier kits/ à la racine du dépôt.
+kitpaths(["kits"])
+loadkit("NKCanvas")
+loadkit("NKXR")
+
+with workspace("FournilVR"):
+    configurations(["Debug", "Release"])
+    targetoses([TargetOS.WINDOWS])
+    targetarchs([TargetArch.X86_64])
+
+    with project("Piece"):
+        consoleapp()
+        language("C++")
+        cppdialect("C++20")
+        files(["src/piece/**.cpp", "src/piece/**.h"])
+        usenkcanvas()
+        usenkxr(["NKXR"])

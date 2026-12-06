@@ -27,3 +27,6 @@ obj/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Archives
+*.tgz

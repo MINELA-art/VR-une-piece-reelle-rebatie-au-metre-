@@ -1,0 +1,21 @@
+# Cotes du fournil, en centimètres (voir docs/PIECE.md).
+# Repère : origine au sol, coin mur gauche / mur de la porte.
+sol_longueur            498
+sol_largeur             400
+plafond_hauteur         300
+epaisseur_mur           10
+
+porte_largeur           150
+porte_hauteur           250
+# distance du mur gauche au premier montant ; -1 = porte centrée sur son mur
+porte_depuis_mur_gauche -1
+
+# deux fenêtres identiques, une sur le mur gauche, une sur le mur droit
+fenetre_largeur         200
+fenetre_hauteur         150
+fenetre_allege          100
+# distance du mur de la porte au bord de la fenêtre ; -1 = centrée sur le mur
+fenetre_depuis_mur_porte -1
+
+# écart interpupillaire de départ, en millimètres
+ipd_mm                  63

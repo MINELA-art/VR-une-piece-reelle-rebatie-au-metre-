@@ -12,23 +12,36 @@ Tout fonctionne dans le simulateur NKXR, sans casque.
 | NKRenderer | 1.0.0 |
 | NKRHI | 1.0.0 |
 | NKAudio | 1.0.0 |
-| Jenga | 2.1.1 |
+| NKCanvas | 1.0.0 |
+| Jenga | 2.10.2 (version des kits ; loadkit exige 2.8.20 ou plus) |
 
 Plateforme : Windows 10+ x86_64, clang 18 / libc++. Pilote Vulkan requis (`vulkan-1.dll`).
 Les kits ne sont pas dans ce dépôt : ils se téléchargent sur https://rihen-universe.com/logiciels/nkentseu-kits
 
 ## Construire
 
+Les kits NKXR 1.0.0 et NKCanvas 1.0.0 sont décompressés dans `kits/` à la racine du dépôt (`kits/NKXR/`, `kits/NKCanvas/`), dossier non versionné.
+
 ```
-À compléter : emplacement attendu des kits, puis
-tools\jenga.cmd build --config Release
+jenga build --config Release
 ```
+
+Le fichier de construction est `FournilVR.jenga`.
 
 ## Lancer
 
 ```
-À compléter
+jenga run Piece
 ```
+
+Le programme lit les cotes dans `data/piece.txt`, construit la pièce vide, vérifie chaque cote dans la géométrie (tolérance 2 cm) et affiche la pièce vue par l'œil gauche (moitié gauche de la fenêtre) et l'œil droit (moitié droite).
+
+| Touche | Effet |
+|--------|-------|
+| `=` / `-` | écart interpupillaire +1 mm / -1 mm (50 à 80 mm) |
+| Échap | quitter |
+
+Le temps d'image est mesuré sur 1000 images et écrit dans `mesures/temps_image.txt`.
 
 ## Vidéo
 

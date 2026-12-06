@@ -9,12 +9,14 @@ Chaque chiffre avec sa machine, sa méthode et sa date. Aucune mesure inventée 
 | Ornela | | | | | | |
 | William | | | | | | |
 
-## Temps d'image (S1)
+## Temps d'image (semaine 1)
 
-| Date | Membre | Machine | Backend | Méthode | Temps d'image moyen (ms) | p95 (ms) |
-|---|---|---|---|---|---|---|
-| | Ornela | | | | | |
-| | William | | | | | |
+Mesuré par le programme (`src/piece/TempsImage`) : moyenne, minimum et maximum sur 1000 images après 100 images de chauffe, écrits dans la console et dans `mesures/temps_image.txt`.
+
+| Membre | Machine | Méthode | Date | Temps d'image moyen |
+|--------|---------|---------|------|---------------------|
+| Ornela | | | | |
+| William | | | | |
 
 ## Prédiction de pose : active / inactive
 
