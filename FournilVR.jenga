@@ -17,3 +17,18 @@ with workspace("FournilVR"):
         files(["src/piece/**.cpp", "src/piece/**.h"])
         usenkcanvas()
         usenkxr(["NKXR"])
+
+from os import environ
+from Jenga import *
+
+with workspace("VR02", location="."):
+    configurations(["Debug", "Release"])
+    architecture("x86_64")
+    loadkit(environ.get("VR02_R3D_KIT", "R3D"))
+
+    with project("Fournil"):
+        windowedapp()
+        language("C++")
+        cppdialect("C++17")
+        files(["src/**.cpp"])
+        user3d()
