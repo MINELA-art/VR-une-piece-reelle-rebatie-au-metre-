@@ -1,0 +1,9 @@
+# Arrangement du fournil : un objet par ligne.
+# Format : <nom> <fichier .obj> <x cm> <z cm> <rotation degres : 0, 90, 180, 270> <fixe | mobile> <libelle>
+# Le libelle est le nom affiche, avec son article (les _ deviennent des espaces).
+# Repère de la pièce (docs/PIECE.md) : x depuis le mur gauche, z vers le mur du fond (négatif).
+four     data/objets/four.obj     390  -330    0  fixe  le_four
+petrin   data/objets/petrin.obj    90  -350    0  fixe  le_petrin
+table    data/objets/table.obj    200  -200    0  mobile  la_table
+etagere  data/objets/etagere.obj   35  -160   90  mobile  l'etagere
+bac      data/objets/bac.obj      440  -120    0  mobile  le_bac_a_farine

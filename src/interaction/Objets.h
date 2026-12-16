@@ -1,0 +1,67 @@
+// =============================================================================
+// Objets.h
+// Les meubles du fournil, chargés depuis des fichiers.
+// - data/arrangement.txt : un objet par ligne (nom, fichier .obj, position au
+//   sol en cm, rotation en degrés, fixe ou mobile, libellé affiché).
+// - data/objets/*.obj : la forme de chaque meuble en fil de fer (lignes « v »
+//   pour les sommets, « l » ou « f » pour les arêtes), en mètres, origine au
+//   sol au centre de l'objet.
+// La rotation est un quart de tour (0, 90, 180, 270) autour de la verticale :
+// la boîte englobante reste alignée sur les axes de la pièce.
+// =============================================================================
+#pragma once
+
+#include "NKMath/NKMath.h"
+#include "NKContainers/Sequential/NkVector.h"
+#include "NKContainers/String/NkString.h"
+
+namespace fournil {
+
+	using nkentseu::float32;
+	using nkentseu::int32;
+	using nkentseu::uint32;
+	using nkentseu::NkString;
+	using nkentseu::NkVector;
+	using nkentseu::math::NkVec3f;
+
+	struct Objet {
+		NkString nom;
+		NkString libelle;            // nom affiché, avec son article
+		NkString fichier;
+		NkVector<NkVec3f> sommets;   // repère de l'objet, en mètres
+		NkVector<uint32> aretes;     // paires d'indices dans sommets
+		NkVec3f localMin{ 0.f, 0.f, 0.f };
+		NkVec3f localMax{ 0.f, 0.f, 0.f };
+		NkVec3f position{ 0.f, 0.f, 0.f }; // centre au sol, repère de la pièce
+		int32 quartsDeTour = 0;            // 0..3
+		bool fixe = false;
+
+		// Un point du repère de l'objet dans le repère de la pièce.
+		NkVec3f VersPiece(const NkVec3f &local) const;
+		// Boîte englobante dans la pièce, pour une position donnée.
+		void Boite(const NkVec3f &centre, NkVec3f &min, NkVec3f &max) const;
+		void Boite(NkVec3f &min, NkVec3f &max) const { Boite(position, min, max); }
+		// Demi-emprise au sol (x, z) dans la pièce, rotation comprise.
+		float32 DemiX() const;
+		float32 DemiZ() const;
+	};
+
+	class Objets {
+		public:
+			// Lit l'arrangement puis chaque fichier .obj qu'il nomme.
+			bool Charger(const char *arrangement);
+
+			NkVector<Objet> &Liste() noexcept { return mObjets; }
+			const NkVector<Objet> &Liste() const noexcept { return mObjets; }
+
+		private:
+			bool ChargerObj(Objet &objet) const;
+
+			NkVector<Objet> mObjets;
+	};
+
+	// Cherche un fichier depuis le dossier courant puis en remontant de trois
+	// dossiers ; rend son texte. Faux s'il est introuvable.
+	bool LireFichierTexte(const char *chemin, NkString &texte);
+
+} // namespace fournil
