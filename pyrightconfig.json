@@ -1,0 +1,22 @@
+{
+    "include": [
+        "**/*.py",
+        "**/*.jenga"
+    ],
+    "exclude": [
+        "Build/**",
+        "Externals/**",
+        ".vscode/**",
+        "**/__pycache__",
+        "**/node_modules"
+    ],
+    "pythonVersion": "3.8",
+    "reportMissingImports": "warning",
+    "reportUndefinedVariable": "warning",
+    "reportWildcardImportFromLibrary": "none",
+    "extraPaths": [
+        "D:/cours_niveau_4/outils/NKCode-1.8.2/NKCode/tools/jenga-src",
+        ".jenga/typings"
+    ],
+    "_jengaIdeConfigVersion": "c42e0680656cf3c6"
+}

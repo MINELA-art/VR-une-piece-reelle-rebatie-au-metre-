@@ -1,0 +1,5 @@
+Temps d'image (calcul d'une image : tete + deux yeux)
+images mesurees : 1000 (apres 100 images de chauffe)
+moyenne : 15.150 ms
+minimum : 7.873 ms
+maximum : 17.266 ms
