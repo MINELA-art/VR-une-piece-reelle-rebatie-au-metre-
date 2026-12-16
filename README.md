@@ -8,31 +8,29 @@ Tout fonctionne dans le simulateur NKXR, sans casque.
 
 | Kit | Version |
 |---|---|
-| NKXR | 1.0.0 |
-| NKRenderer | 1.0.0 |
-| NKRHI | 1.0.0 |
-| NKAudio | 1.0.0 |
-| NKCanvas | 1.0.0 |
-| Jenga | 2.10.2 (version des kits ; loadkit exige 2.8.20 ou plus) |
+| R3D (NKXR, NKRenderer, NKRHI, NKAudio) | 1.1.0 |
+| NKCode (Jenga 2.12.1) | 1.8.2 (R3D 1.1.0 exige NKCode 1.7.2 ou plus) |
 
 Plateforme : Windows 10+ x86_64, clang 18 / libc++. Pilote Vulkan requis (`vulkan-1.dll`).
-Les kits ne sont pas dans ce dépôt : ils se téléchargent sur https://rihen-universe.com/logiciels/nkentseu-kits
+Le kit n'est pas dans ce dépôt : il se télécharge sur https://github.com/Rihen-Universe/Nkentseu-Kits/releases/tag/r3d-v1.1.0
 
 ## Construire
 
-Les kits NKXR 1.0.0 et NKCanvas 1.0.0 sont décompressés dans `kits/` à la racine du dépôt (`kits/NKXR/`, `kits/NKCanvas/`), dossier non versionné.
+Décompresser le kit R3D 1.1.0 dans `kits/` à la racine du dépôt : on doit avoir `kits/R3D/R3D.jenga` (dossier non versionné). Construire avec le Jenga de NKCode (1.7.2 ou plus) :
 
 ```
 jenga build --config Release
 ```
 
-Le fichier de construction est `FournilVR.jenga`.
+Au chargement, Jenga écrit `[kit R3D 1.1.0]`. Le fichier de construction est `FournilVR.jenga`.
 
 ## Lancer
 
 ```
 jenga run Piece
 ```
+
+ou, depuis la racine du dépôt : `Build\Bin\Release-Windows\Piece\Piece.exe` (option `--images N` pour s'arrêter après N images).
 
 Le programme lit les cotes dans `data/piece.txt`, construit la pièce vide, vérifie chaque cote dans la géométrie (tolérance 2 cm) et affiche la pièce vue par l'œil gauche (moitié gauche de la fenêtre) et l'œil droit (moitié droite).
 

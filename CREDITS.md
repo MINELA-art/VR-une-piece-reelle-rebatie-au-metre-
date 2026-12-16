@@ -4,6 +4,9 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 
 | Élément | Fichier(s) | Source | Licence |
 |---|---|---|---|
-| Kits Nkentseu (NKXR, NKCanvas, NKRenderer, NKRHI, NKAudio) 1.0.0 | — (non copiés dans le dépôt) | https://rihen-universe.com/logiciels/nkentseu-kits | Rihen |
-| Jenga 2.1.1 | — | https://github.com/Rihen-Universe/Jenga | Rihen |
+| Kits Nkentseu (NKXR, NKCanvas, NKRenderer, NKRHI, NKAudio) 1.0.0 (S1) | — (non copiés dans le dépôt) | https://rihen-universe.com/logiciels/nkentseu-kits | Rihen |
+| Kit R3D 1.1.0 (NKXR, NKRenderer, NKRHI, NKAudio), depuis S3 | — (non copié dans le dépôt) | https://github.com/Rihen-Universe/Nkentseu-Kits/releases/tag/r3d-v1.1.0 | Rihen |
+| Découpe d'un segment à la zone d'un œil (Liang-Barsky) et boucle fenêtre + NKXR + NKRenderer, reprises de l'exemple MonProjetVR du kit R3D | src/piece/Rendu.cpp, src/piece/main.cpp | kit R3D 1.1.0, Exemples/MonProjetVR | Rihen |
+| Jenga 2.12.1 (dans NKCode 1.8.2) | — | https://rihen-universe.com/logiciels/nkcode | Rihen |
 | Mise en forme des documents et écriture du code de src/piece assistées par un outil d'IA | README.md, EQUIPE.md, DECISIONS.md, MESURES.md, CREDITS.md, RAPPORT.md, docs/PIECE.md, docs/ESSAI.md, journal/*.md, .gitignore, FournilVR.jenga, data/piece.txt, src/piece/ | Outil d'IA, décembre 2026 ; photos et mesures prises par l'équipe | — |
+| Passage de NKCanvas au kit R3D (main.cpp, Rendu.h/.cpp, FournilVR.jenga) assisté par un outil d'IA (Claude), 16 décembre 2026 | src/piece/main.cpp, src/piece/Rendu.h, src/piece/Rendu.cpp, FournilVR.jenga, README.md | Outil d'IA | — |

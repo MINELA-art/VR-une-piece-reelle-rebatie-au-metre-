@@ -1,102 +1,149 @@
 // =============================================================================
 // main.cpp — semaine 1 : la pièce vide aux cotes, vue par une tête à deux yeux
-// dans le simulateur NKXR.
+// dans le simulateur NKXR. Kit R3D 1.1.0 (NKXR + NKRenderer).
 //
 // Touches : '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 // Le déplacement et l'orientation de la tête sont ceux du simulateur NKXR.
+//
+// Arguments (facultatifs) : --images N   s'arrête seul après N images.
+// Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
 #include "NKWindow/NKMain.h"
-#include "NKCanvas/App/NkCanvasApp.h"
+#include "NKWindow/Core/NkWindow.h"
+#include "NKWindow/Core/NkWindowConfig.h"
+#include "NKEvent/NkEventSystem.h"
+#include "NKEvent/NkWindowEvent.h"
 #include "NKEvent/NkKeyboardEvent.h"
 #include "NKLogger/NkLog.h"
+
+#include "NKRHI/Core/NkDeviceFactory.h"
+#include "NKRenderer/NkRenderer.h"
+#include "NKRenderer/Tools/Render2D/NkRender2D.h"
 
 #include "Piece.h"
 #include "Rendu.h"
 #include "TempsImage.h"
 #include "Tete.h"
 
-namespace fournil {
+using namespace nkentseu;
+using namespace nkentseu::renderer;
 
-	class ApplicationPiece : public nkentseu::renderer::NkCanvasApp {
-		public:
-			ApplicationPiece() {
-				Config().title = "Fournil VR - semaine 1 : la piece vide et les deux yeux";
-				Config().width = 1600;
-				Config().height = 800;
-			}
+static void ConfigurerApplication(NkAppData &d) { d.appName = "FournilVR"; }
+NK_REGISTER_ENTRY_APPDATA_UPDATER(ConfigurerApplication)
 
-		protected:
-			bool OnInit() override {
-				if (!mPiece.Charger("data/piece.txt")) {
-					return false;
+namespace {
+
+	uint64 LireImages(const NkEntryState &state) {
+		for (usize i = 0; i + 1 < state.args.Size(); ++i) {
+			uint64 n = 0;
+			if (state.args[i] == "--images" && state.args[i + 1].ToUInt64(n)) return n;
+		}
+		return 0;
+	}
+
+	// Une touche : '=' / '-' règlent l'IPD, Échap demande l'arrêt.
+	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, bool &tourne) {
+		switch (evenement.GetKey()) {
+			case NkKey::NK_EQUALS: tete.ChangerIpd(1.f); break;
+			case NkKey::NK_MINUS: tete.ChangerIpd(-1.f); break;
+			case NkKey::NK_ESCAPE: tourne = false; break;
+			default: break;
+		}
+	}
+
+} // namespace
+
+int nkmain(const NkEntryState &state) {
+	const uint64 imagesMax = LireImages(state);
+
+	fournil::Piece piece;
+	if (!piece.Charger("data/piece.txt")) {
+		return 1;
+	}
+	piece.Construire();
+	NkVector<fournil::Ecart> ecarts;
+	const uint32 horsTolerance = piece.Verifier(ecarts);
+	logger.Infof("[cotes] %u cote(s) verifiee(s), %u hors tolerance (%.0f cm)", uint32(ecarts.Size()), horsTolerance,
+				 fournil::Piece::kToleranceCm);
+
+	NkWindowConfig cfg;
+	cfg.title = "Fournil VR - semaine 1 : la piece vide et les deux yeux";
+	cfg.width = 1600;
+	cfg.height = 800;
+	cfg.centered = true;
+	cfg.vsync = true;
+	NkWindow fenetre(cfg);
+	if (!fenetre.IsValid()) {
+		logger.Errorf("[fournil] la fenetre n'a pas pu s'ouvrir");
+		return 2;
+	}
+
+	const fournil::Cotes &c = piece.LesCotes();
+	const NkVec3f depart(c.solLongueur * 0.5f, 1.70f, -c.solLargeur * 0.5f);
+	fournil::Tete tete;
+	if (!tete.Creer(&fenetre, c.ipdMm, depart)) {
+		return 3;
+	}
+
+	NkDeviceInitInfo devInit{};
+	devInit.surface = fenetre.GetSurfaceDesc();
+	devInit.width = fenetre.GetSize().x;
+	devInit.height = fenetre.GetSize().y;
+	NkIDevice *device = NkDeviceFactory::CreateAutoDetect(devInit);
+	if (device == nullptr) {
+		logger.Errorf("[fournil] aucune API graphique disponible");
+		tete.Detruire();
+		return 4;
+	}
+	NkRenderer *ecran = NkRenderer::Create(device, NkRendererConfig::For2D(devInit.api, devInit.width, devInit.height));
+	if (ecran == nullptr || !ecran->Initialize()) {
+		logger.Errorf("[fournil] le renderer n'a pas pu s'initialiser");
+		tete.Detruire();
+		NkDeviceFactory::Destroy(device);
+		return 5;
+	}
+	logger.Infof("[fournil] API graphique : %s", NkGraphicsApiName(devInit.api));
+
+	const float32 l = float32(devInit.width);
+	const float32 h = float32(devInit.height);
+	const fournil::Zone gauche{ 0.f, 0.f, l * 0.5f, h };
+	const fournil::Zone droite{ l * 0.5f, 0.f, l * 0.5f, h };
+
+	fournil::Rendu rendu;
+	fournil::TempsImage temps;
+	uint64 image = 0;
+	bool tourne = true;
+	while (tourne && fenetre.IsOpen()) {
+		NkEvent *ev = nullptr;
+		while (NkEvents().PollEvent(ev)) {
+			if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
+			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, tourne);
+		}
+		if (!tourne) break;
+
+		temps.Debut();
+		if (!tete.MettreAJour()) break;
+
+		if (ecran->BeginFrame()) {
+			if (NkRender2D *r2d = ecran->GetRender2D()) {
+				r2d->FillRect({ 0.f, 0.f, l, h }, { 18.f / 255.f, 18.f / 255.f, 24.f / 255.f, 1.f });
+				if (tete.PoseValide()) {
+					rendu.DessinerOeil(r2d, piece, tete.OeilGauche(), gauche);
+					rendu.DessinerOeil(r2d, piece, tete.OeilDroit(), droite);
 				}
-				mPiece.Construire();
-				NkVector<Ecart> ecarts;
-				const uint32 horsTolerance = mPiece.Verifier(ecarts);
-				logger.Infof("[cotes] %u cote(s) verifiee(s), %u hors tolerance (%.0f cm)", uint32(ecarts.Size()),
-							 horsTolerance, Piece::kToleranceCm);
-
-				const Cotes &c = mPiece.LesCotes();
-				const NkVec3f depart(c.solLongueur * 0.5f, 1.70f, -c.solLargeur * 0.5f);
-				return mTete.Creer(&Window(), c.ipdMm, depart);
 			}
+			ecran->Present(); // Present avant EndFrame : Present soumet l'image
+			ecran->EndFrame();
+		}
+		temps.Fin();
 
-			void OnUpdate(float32 deltaTime) override {
-				(void)deltaTime;
-				mTemps.Debut();
-				if (!mTete.MettreAJour()) {
-					Quit();
-				}
-			}
+		++image;
+		if (imagesMax != 0 && image >= imagesMax) tourne = false;
+	}
 
-			void OnRender(nkentseu::renderer::NkRenderWindow &cible) override {
-				nkentseu::renderer::NkColor2D fond;
-				fond.r = 18;
-				fond.g = 18;
-				fond.b = 24;
-				fond.a = 255;
-				cible.Clear(fond);
-
-				if (mTete.PoseValide()) {
-					const float32 l = float32(Layout().width);
-					const float32 h = float32(Layout().height);
-					Zone gauche{ 0.f, 0.f, l * 0.5f, h };
-					Zone droite{ l * 0.5f, 0.f, l * 0.5f, h };
-					mRendu.DessinerOeil(cible, mPiece, mTete.OeilGauche(), gauche);
-					mRendu.DessinerOeil(cible, mPiece, mTete.OeilDroit(), droite);
-				}
-				mTemps.Fin();
-			}
-
-			bool OnKeyPress(const nkentseu::NkKeyPressEvent &evenement) override {
-				switch (evenement.GetKey()) {
-					case nkentseu::NkKey::NK_EQUALS:
-						mTete.ChangerIpd(1.f);
-						return true;
-					case nkentseu::NkKey::NK_MINUS:
-						mTete.ChangerIpd(-1.f);
-						return true;
-					case nkentseu::NkKey::NK_ESCAPE:
-						Quit();
-						return true;
-					default:
-						return false;
-				}
-			}
-
-			void OnShutdown() override {
-				mTete.Detruire();
-			}
-
-		private:
-			Piece mPiece;
-			Tete mTete;
-			Rendu mRendu;
-			TempsImage mTemps;
-	};
-
-} // namespace fournil
-
-int nkmain(const nkentseu::NkEntryState &state) {
-	return nkentseu::renderer::NkCanvasApp::Run<fournil::ApplicationPiece>(state);
+	logger.Infof("[fournil] %llu images", (unsigned long long)image);
+	tete.Detruire();
+	NkRenderer::Destroy(ecran);
+	NkDeviceFactory::Destroy(device);
+	return 0;
 }

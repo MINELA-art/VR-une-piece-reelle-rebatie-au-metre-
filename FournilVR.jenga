@@ -1,34 +1,18 @@
 from Jenga import *
 
-# Kits Nkentseu 1.0.0 (non versionnés) : dossier kits/ à la racine du dépôt.
-kitpaths(["kits"])
-loadkit("NKCanvas")
-loadkit("NKXR")
+# Kit R3D 1.1.0 (NKXR, NKRenderer, NKRHI, NKAudio), non versionné :
+# il se pose dans kits/R3D à la racine du dépôt (kits/R3D/R3D.jenga).
+# Un seul kit : ne pas charger de kit NKXR à part.
+# Construire avec le Jenga de NKCode 1.7.2 ou plus récent.
+kitpaths("kits")
+loadkit("R3D")
 
-with workspace("FournilVR"):
+with workspace("FournilVR", location="."):
     configurations(["Debug", "Release"])
-    targetoses([TargetOS.WINDOWS])
-    targetarchs([TargetArch.X86_64])
 
     with project("Piece"):
         consoleapp()
         language("C++")
         cppdialect("C++20")
         files(["src/piece/**.cpp", "src/piece/**.h"])
-        usenkcanvas()
-        usenkxr(["NKXR"])
-
-from os import environ
-from Jenga import *
-
-with workspace("VR02", location="."):
-    configurations(["Debug", "Release"])
-    architecture("x86_64")
-    loadkit(environ.get("VR02_R3D_KIT", "R3D"))
-
-    with project("Fournil"):
-        windowedapp()
-        language("C++")
-        cppdialect("C++17")
-        files(["src/**.cpp"])
         user3d()

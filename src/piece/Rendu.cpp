@@ -5,6 +5,7 @@
 
 namespace fournil {
 
+	using nkentseu::math::NkVec2f;
 	using nkentseu::math::NkVec4f;
 
 	namespace {
@@ -27,20 +28,49 @@ namespace fournil {
 			return r;
 		}
 
-		void Couleur(Role role, uint8 &r, uint8 &g, uint8 &b) {
+		NkVec4f Couleur(Role role) {
+			auto rvb = [](float32 r, float32 g, float32 b) { return NkVec4f{ r / 255.f, g / 255.f, b / 255.f, 1.f }; };
 			switch (role) {
-				case Role::SOL: r = 200; g = 170; b = 120; break;
-				case Role::PLAFOND: r = 120; g = 120; b = 140; break;
-				case Role::REGLE: r = 250; g = 210; b = 40; break;
-				case Role::GRADUATION: r = 250; g = 80; b = 40; break;
-				default: r = 230; g = 230; b = 230; break;
+				case Role::SOL: return rvb(200, 170, 120);
+				case Role::PLAFOND: return rvb(120, 120, 140);
+				case Role::REGLE: return rvb(250, 210, 40);
+				case Role::GRADUATION: return rvb(250, 80, 40);
+				default: return rvb(230, 230, 230);
 			}
+		}
+
+		// Garde la partie du segment d'écran [a, b] qui tombe dans la zone
+		// (Liang-Barsky). Faux si rien n'est dans la zone.
+		bool CouperALaZone(const Zone &z, NkVec2f &a, NkVec2f &b) {
+			const float32 dx = b.x - a.x, dy = b.y - a.y;
+			const float32 p[4] = { -dx, dx, -dy, dy };
+			const float32 q[4] = { a.x - z.x, z.x + z.largeur - a.x, a.y - z.y, z.y + z.hauteur - a.y };
+			float32 t0 = 0.f, t1 = 1.f;
+			for (int i = 0; i < 4; ++i) {
+				if (p[i] == 0.f) {
+					if (q[i] < 0.f) return false;
+					continue;
+				}
+				const float32 t = q[i] / p[i];
+				if (p[i] < 0.f) {
+					if (t > t1) return false;
+					if (t > t0) t0 = t;
+				}
+				else {
+					if (t < t0) return false;
+					if (t < t1) t1 = t;
+				}
+			}
+			const NkVec2f debut{ a.x + dx * t0, a.y + dy * t0 };
+			b = NkVec2f{ a.x + dx * t1, a.y + dy * t1 };
+			a = debut;
+			return true;
 		}
 
 	} // namespace
 
-	void Rendu::Arete(const NkMat4f &vp, const NkVec3f &a, const NkVec3f &b, const Zone &zone, uint8 r, uint8 g,
-					  uint8 bl) {
+	void Rendu::Arete(nkentseu::renderer::NkRender2D *cible, const NkMat4f &vp, const NkVec3f &a, const NkVec3f &b,
+					  const Zone &zone, const NkVec4f &couleur) {
 		constexpr float32 kWMin = 1e-3f;
 		NkVec4f ca = Transformer(vp, a);
 		NkVec4f cb = Transformer(vp, b);
@@ -56,32 +86,24 @@ namespace fournil {
 			cb = Melanger(cb, ca, (kWMin - cb.w) / (ca.w - cb.w));
 		}
 
-		auto Ecran = [&zone, r, g, bl](const NkVec4f &c) {
-			nkentseu::renderer::NkVertex s;
-			const float32 nx = c.x / c.w;
-			const float32 ny = c.y / c.w;
-			s.x = zone.x + (nx * 0.5f + 0.5f) * zone.largeur;
-			s.y = zone.y + (1.f - (ny * 0.5f + 0.5f)) * zone.hauteur;
-			s.u = 0.f;
-			s.v = 0.f;
-			s.r = r;
-			s.g = g;
-			s.b = bl;
-			s.a = 255;
-			return s;
+		auto Ecran = [&zone](const NkVec4f &p) {
+			const float32 nx = p.x / p.w;
+			const float32 ny = p.y / p.w;
+			return NkVec2f{ zone.x + (nx * 0.5f + 0.5f) * zone.largeur,
+							zone.y + (1.f - (ny * 0.5f + 0.5f)) * zone.hauteur };
 		};
-		mSommets.PushBack(Ecran(ca));
-		mSommets.PushBack(Ecran(cb));
+		NkVec2f ea = Ecran(ca), eb = Ecran(cb);
+		if (CouperALaZone(zone, ea, eb)) {
+			cible->DrawLine(ea, eb, couleur, 1.5f);
+		}
 	}
 
-	void Rendu::DessinerOeil(nkentseu::renderer::NkRenderWindow &cible, const Piece &piece, const Oeil &oeil,
+	void Rendu::DessinerOeil(nkentseu::renderer::NkRender2D *cible, const Piece &piece, const Oeil &oeil,
 							 const Zone &zone) {
-		mSommets.Clear();
 		const NkVector<Boite> &boites = piece.Boites();
 		for (uint32 i = 0; i < boites.Size(); ++i) {
 			const Boite &bt = boites[i];
-			uint8 r, g, b;
-			Couleur(bt.role, r, g, b);
+			const NkVec4f couleur = Couleur(bt.role);
 			const NkVec3f &m = bt.min;
 			const NkVec3f &M = bt.max;
 			const NkVec3f c[8] = {
@@ -93,12 +115,10 @@ namespace fournil {
 				{ 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 },
 			};
 			for (const auto &arete : kAretes) {
-				Arete(oeil.vueProjection, c[arete[0]], c[arete[1]], zone, r, g, b);
+				Arete(cible, oeil.vueProjection, c[arete[0]], c[arete[1]], zone, couleur);
 			}
 		}
-		if (!mSommets.Empty()) {
-			cible.Draw(mSommets.Data(), uint32(mSommets.Size()), nkentseu::renderer::NkPrimitiveType::NK_LINES);
-		}
+		cible->DrawRect({ zone.x, zone.y, zone.largeur, zone.hauteur }, { 0.5f, 0.5f, 0.55f, 1.f }, 1.f);
 	}
 
 } // namespace fournil
