@@ -24,8 +24,10 @@
 
 #include "Interaction.h"
 #include "Objets.h"
+#include "Panneau.h"
 #include "Piece.h"
 #include "Rendu.h"
+#include "SonPlace.h"
 #include "TempsImage.h"
 #include "Tete.h"
 
@@ -80,6 +82,18 @@ int nkmain(const NkEntryState &state) {
 	}
 	fournil::Interaction interaction;
 
+	// Le panneau, au mur du fond entre le pétrin et le four ; le son, devant
+	// la porte du four.
+	fournil::Panneau panneau;
+	panneau.Placer(piece.LesCotes(), 2.20f);
+	NkVec3f sourceFour(0.f, 1.0f, 0.f);
+	for (uint32 i = 0; i < objets.Liste().Size(); ++i) {
+		const fournil::Objet &o = objets.Liste()[i];
+		if (o.nom == "four") sourceFour = o.VersPiece(NkVec3f(0.f, 1.0f, o.localMax.z));
+	}
+	fournil::SonPlace son;
+	son.Demarrer(sourceFour);
+
 	NkWindowConfig cfg;
 	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | Echap : quitter";
 	cfg.width = 1600;
@@ -127,6 +141,7 @@ int nkmain(const NkEntryState &state) {
 	fournil::TempsImage temps;
 	uint64 image = 0;
 	bool tourne = true;
+	bool lisibiliteNotee = false;
 	while (tourne && fenetre.IsOpen()) {
 		fournil::Commandes commandes;
 		NkEvent *ev = nullptr;
@@ -142,6 +157,7 @@ int nkmain(const NkEntryState &state) {
 		commandes.teleporter = commandes.teleporter || tete.ActionTeleporter();
 		if (tete.PoseValide()) {
 			interaction.MettreAJour(tete.CentreTete(), tete.Regard(), commandes, objets, c, tete);
+			son.Ecouter(tete.CentreTete(), tete.Regard(), tete.Haut());
 		}
 
 		if (ecran->BeginFrame()) {
@@ -152,6 +168,18 @@ int nkmain(const NkEntryState &state) {
 					rendu.DessinerOeil(r2d, piece, tete.OeilDroit(), droite);
 					rendu.DessinerObjets(r2d, objets, interaction, tete.OeilGauche(), gauche);
 					rendu.DessinerObjets(r2d, objets, interaction, tete.OeilDroit(), droite);
+					NkTextRenderer *texte = ecran->GetTextRenderer();
+					panneau.Dessiner(r2d, texte, rendu, interaction, tete.OeilGauche(), gauche);
+					panneau.Dessiner(r2d, texte, rendu, interaction, tete.OeilDroit(), droite);
+					if (!lisibiliteNotee) {
+						lisibiliteNotee = true;
+						const NkVec3f &t = tete.CentreTete();
+						const NkVec3f &p = panneau.Centre();
+						const float32 dx = p.x - t.x, dy = p.y - t.y, dz = p.z - t.z;
+						logger.Infof("[panneau] lettres de %.1f px (oeil gauche) a %.2f m du panneau",
+									 panneau.HauteurLettresPx(tete.OeilGauche(), gauche),
+									 nkentseu::math::NkSqrt(dx * dx + dy * dy + dz * dz));
+					}
 				}
 			}
 			ecran->Present(); // Present avant EndFrame : Present soumet l'image
@@ -164,6 +192,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	logger.Infof("[fournil] %llu images, %u teleportation(s)", (unsigned long long)image, interaction.Teleportations());
+	son.Arreter();
 	tete.Detruire();
 	NkRenderer::Destroy(ecran);
 	NkDeviceFactory::Destroy(device);

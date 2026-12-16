@@ -150,6 +150,7 @@ namespace fournil {
 		// Centre de la tête : milieu des deux yeux rendus par le simulateur.
 		mCentre = (vues[0].position + vues[1].position) * 0.5f + mDecalage;
 		mRegard = NkXrForward(vues[0].orientation);
+		mHaut = NkXrUp(vues[0].orientation);
 		const float32 demiIpd = mIpdMm * 0.001f * 0.5f;
 
 		for (uint32 i = 0; i < NK_XR_EYE_COUNT; ++i) {

@@ -69,7 +69,7 @@ namespace fournil {
 
 	void Interaction::Saisir(Objets &objets) {
 		if (mVise < 0) {
-			Dire("Regardez un meuble, puis appuyez sur E pour le saisir.");
+			Dire("Regardez un meuble, puis E.");
 			return;
 		}
 		Objet &o = objets.Liste()[uint32(mVise)];
@@ -84,16 +84,16 @@ namespace fournil {
 		mQuartsDepart = o.quartsDeTour;
 		NkString texte("Vous tenez ");
 		texte += o.libelle;
-		texte += ". Regardez le sol ou le poser, puis E. R le tourne.";
+		texte += " : E pour le poser.";
 		Dire(texte.CStr());
 	}
 
 	void Interaction::Poser(Objets &objets) {
 		Objet &o = objets.Liste()[uint32(mTenu)];
 		if (!mPlaceLibre) {
-			NkString texte("Place occupee : impossible de poser ");
+			NkString texte("Place occupee : posez ");
 			texte += o.libelle;
-			texte += " ici.";
+			texte += " ailleurs.";
 			Dire(texte.CStr());
 			return;
 		}
@@ -164,10 +164,10 @@ namespace fournil {
 		// 5. Téléporter la tête au point du sol visé (pas avec un meuble en main).
 		if (commandes.teleporter) {
 			if (mTenu >= 0) {
-				Dire("Posez d'abord le meuble (E), puis teleportez-vous (T).");
+				Dire("Posez d'abord le meuble (E).");
 			}
 			else if (!mSolVise) {
-				Dire("Regardez le sol, a moins de 8 m, puis appuyez sur T.");
+				Dire("Regardez le sol, puis T.");
 			}
 			else {
 				NkVec3f cible = mPointSol;
@@ -182,7 +182,7 @@ namespace fournil {
 					}
 				}
 				if (dansUnMeuble) {
-					Dire("Impossible de se teleporter dans un meuble.");
+					Dire("Pas de teleportation dans un meuble.");
 				}
 				else {
 					tete.Teleporter(cible);

@@ -63,6 +63,8 @@ namespace fournil {
 			bool PoseValide() const noexcept { return mPoseValide; }
 			// Direction du regard (unitaire), repère de la pièce.
 			const NkVec3f &Regard() const noexcept { return mRegard; }
+			// Direction du haut de la tête (unitaire), repère de la pièce.
+			const NkVec3f &Haut() const noexcept { return mHaut; }
 			const Oeil &OeilGauche() const noexcept { return mYeux[0]; }
 			const Oeil &OeilDroit() const noexcept { return mYeux[1]; }
 			const NkVec3f &CentreTete() const noexcept { return mCentre; }
@@ -80,6 +82,7 @@ namespace fournil {
 			bool mActionTeleporter = false;
 			NkVec3f mDecalage{ 0.f, 0.f, 0.f };
 			NkVec3f mRegard{ 0.f, 0.f, -1.f };
+			NkVec3f mHaut{ 0.f, 1.f, 0.f };
 			float32 mIpdMm = 63.f;
 			bool mPoseValide = false;
 			bool mFin = false;
