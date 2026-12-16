@@ -33,3 +33,20 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** le regard : le rayon part du centre de la tête dans la direction du regard ; le meuble visé s'éclaire en jaune, E le saisit, il suit le point du sol regardé, R le tourne d'un quart de tour, E le pose.
 - **Choix :** B.
 - **Raison :** la souris tourne déjà la tête dans le simulateur ; un seul rayon sert à la fois à saisir et à se téléporter, et un réticule au centre de chaque œil montre ce qui est visé. Les règles du sujet sont tenues : le four et le pétrin sont fixes (le refus est écrit, et le panneau le dira en S3) ; un meuble ne se pose pas sur un autre ni hors de la pièce. Les meubles sont des fichiers `.obj` (fil de fer) listés dans `data/arrangement.txt`, que la personne servie peut modifier.
+
+## S3 — le panneau : au mur du fond, dans la pièce
+
+- **Problème :** dire à la personne servie quoi faire (saisir, poser, tourner, se téléporter) et lui expliquer les refus (four et pétrin fixes, place occupée), sans quitter la VR.
+- **Option A :** un texte collé à l'écran, toujours au même endroit devant les yeux (affichage tête haute).
+- **Option B :** un panneau placé dans la pièce, contre le mur du fond entre le pétrin et le four, vu par chaque œil avec sa propre projection ; sa dernière ligne répète le dernier message.
+- **Choix :** B.
+- **Raison :** un texte collé aux yeux suit chaque mouvement de tête, gêne la vue et fatigue ; un panneau au mur se lit comme une affiche de fournil, et il est visible dès le départ (la tête regarde le mur du fond). Les lettres font 6,5 cm : 10,6 px à 3,5 m, 18,6 px à 2 m (voir MESURES.md) ; une ligne trop longue est réduite pour tenir dans le panneau, et une ligne qui déborderait chez l'autre œil n'est pas écrite.
+
+## S3 — le son placé : le four
+
+- **Problème :** placer un son dans la pièce, que l'on entende d'où il vient.
+- **Option A :** une musique d'ambiance sans position.
+- **Option B :** le ronflement du four, source 3D NKAudio posée devant sa porte ; l'auditeur suit la tête à chaque image (position, regard, haut).
+- **Choix :** B.
+- **Raison :** le four est le poste fixe le plus important de la fournée : l'entendre aide à s'orienter, et le son baisse quand on s'éloigne (atténuation inverse, plein volume à 0,8 m). En attendant l'enregistrement du vrai four, le son est synthétisé (bruit rose + 100 Hz) ; un fichier `data/sons/four.wav` le remplacera sans changer le code.
+

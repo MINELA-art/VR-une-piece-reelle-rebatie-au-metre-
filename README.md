@@ -43,7 +43,7 @@ Le programme lit les cotes dans `data/piece.txt`, construit la pièce, vérifie 
 | `=` / `-` | écart interpupillaire +1 mm / -1 mm (50 à 80 mm) |
 | Échap | quitter |
 
-Les meubles (four et pétrin fixes ; table, étagère et bac à farine déplaçables) sont lus dans `data/arrangement.txt` et `data/objets/*.obj`.
+Les meubles (four et pétrin fixes ; table, étagère et bac à farine déplaçables) sont lus dans `data/arrangement.txt` et `data/objets/*.obj`. Un panneau au mur du fond dit quoi faire et répète le dernier message ; le four ronfle, et on l'entend d'où il est (son placé NKAudio).
 
 Le temps d'image est mesuré sur 1000 images et écrit dans `mesures/temps_image.txt`.
 
