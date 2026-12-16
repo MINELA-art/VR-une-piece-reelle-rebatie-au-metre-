@@ -36,14 +36,16 @@ Une règle virtuelle d'un mètre est posée au sol, à 30 cm du mur de la porte 
 
 | Cote | Mesure (cm) | Dans la scène (cm) | Écart (cm) |
 |------|-------------|--------------------|------------|
-| longueur du sol | 498 | | |
-| largeur du sol | 400 | | |
-| hauteur du plafond | 300 | | |
-| largeur de la porte | 150 | | |
-| hauteur de la porte | 250 | | |
-| hauteur des fenêtres | 150 | | |
-| allège des fenêtres | 100 | | |
-| règle virtuelle | 100 | | |
+| longueur du sol | 498 | 498,0 | 0,0 |
+| largeur du sol | 400 | 400,0 | 0,0 |
+| hauteur du plafond | 300 | 300,0 | 0,0 |
+| largeur de la porte | 150 | 150,0 | 0,0 |
+| hauteur de la porte | 250 | 250,0 | 0,0 |
+| hauteur des fenêtres | 150 | 150,0 | 0,0 |
+| allège des fenêtres | 100 | 100,0 | 0,0 |
+| règle virtuelle | 100 | 100,0 | 0,0 |
+
+Valeurs relues par le programme le 16/12/2026 (journal `[cotes]`, 12 cotes vérifiées dont les deux fenêtres et leur largeur de 200 cm, 0 hors tolérance). La scène est construite depuis `data/piece.txt` : l'écart nul vérifie la construction, pas le relevé au mètre ruban.
 
 ## Les photos
 

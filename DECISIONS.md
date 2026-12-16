@@ -34,6 +34,14 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Choix :** B.
 - **Raison :** la souris tourne déjà la tête dans le simulateur ; un seul rayon sert à la fois à saisir et à se téléporter, et un réticule au centre de chaque œil montre ce qui est visé. Les règles du sujet sont tenues : le four et le pétrin sont fixes (le refus est écrit, et le panneau le dira en S3) ; un meuble ne se pose pas sur un autre ni hors de la pièce. Les meubles sont des fichiers `.obj` (fil de fer) listés dans `data/arrangement.txt`, que la personne servie peut modifier.
 
+## S3 — 16 décembre 2026 : passer au kit R3D 1.1.0
+
+- **Problème :** le programme ne se lançait pas (Jenga 2.8.0 trop ancien, fenêtre noire du kit 1.0.0), et le kit R3D 1.1.0 remplace les kits séparés ; NKCanvas, utilisé en S1 pour le dessin filaire, n'est pas dans R3D.
+- **Option A :** garder NKCanvas 1.0.0 à côté de R3D 1.1.0.
+- **Option B :** un seul kit, R3D : la boucle de la fenêtre et le dessin filaire passent à NKRenderer (NkRender2D), sur le modèle de l'exemple MonProjetVR du kit.
+- **Choix :** B.
+- **Raison :** les deux kits contiennent les mêmes modules (NKWindow, NKCore...) construits différemment, et Jenga refuse ce mélange ; avec R3D seul, la consigne du formateur est suivie et la décision de S1 (« le passage à NKRenderer vient avec les meubles ») est tenue.
+
 ## S3 — le panneau : au mur du fond, dans la pièce
 
 - **Problème :** dire à la personne servie quoi faire (saisir, poser, tourner, se téléporter) et lui expliquer les refus (four et pétrin fixes, place occupée), sans quitter la VR.
