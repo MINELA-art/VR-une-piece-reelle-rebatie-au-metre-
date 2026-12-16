@@ -121,4 +121,47 @@ namespace fournil {
 		cible->DrawRect({ zone.x, zone.y, zone.largeur, zone.hauteur }, { 0.5f, 0.5f, 0.55f, 1.f }, 1.f);
 	}
 
+	void Rendu::DessinerObjets(nkentseu::renderer::NkRender2D *cible, const Objets &objets,
+							   const Interaction &interaction, const Oeil &oeil, const Zone &zone) {
+		const NkVec4f fixe{ 0.85f, 0.35f, 0.25f, 1.f };
+		const NkVec4f mobile{ 0.45f, 0.75f, 0.95f, 1.f };
+		const NkVec4f vise{ 1.00f, 0.90f, 0.20f, 1.f };
+		const NkVec4f tenu{ 0.30f, 0.95f, 0.40f, 1.f };
+		const NkVec4f refuse{ 1.00f, 0.20f, 0.20f, 1.f };
+
+		for (uint32 i = 0; i < objets.Liste().Size(); ++i) {
+			const Objet &o = objets.Liste()[i];
+			NkVec4f couleur = o.fixe ? fixe : mobile;
+			if (int32(i) == interaction.Vise()) couleur = vise;
+			if (int32(i) == interaction.Tenu()) couleur = interaction.PlaceLibre() ? tenu : refuse;
+			for (uint32 k = 0; k + 1 < o.aretes.Size(); k += 2) {
+				const NkVec3f a = o.VersPiece(o.sommets[o.aretes[k]]);
+				const NkVec3f b = o.VersPiece(o.sommets[o.aretes[k + 1]]);
+				Arete(cible, oeil.vueProjection, a, b, zone, couleur);
+			}
+		}
+
+		// Cible de téléportation : un cercle de 25 cm au sol.
+		if (interaction.SolVise() && interaction.Tenu() < 0) {
+			const NkVec4f cyan{ 0.30f, 0.90f, 0.95f, 1.f };
+			const NkVec3f &p = interaction.PointSol();
+			constexpr int kSegments = 20;
+			constexpr float32 kRayon = 0.25f;
+			for (int s = 0; s < kSegments; ++s) {
+				const float32 a0 = 6.2831853f * float32(s) / kSegments;
+				const float32 a1 = 6.2831853f * float32(s + 1) / kSegments;
+				const NkVec3f q0(p.x + kRayon * nkentseu::math::NkCos(a0), 0.005f, p.z + kRayon * nkentseu::math::NkSin(a0));
+				const NkVec3f q1(p.x + kRayon * nkentseu::math::NkCos(a1), 0.005f, p.z + kRayon * nkentseu::math::NkSin(a1));
+				Arete(cible, oeil.vueProjection, q0, q1, zone, cyan);
+			}
+		}
+
+		// Réticule au centre de la zone : c'est là que vise le regard.
+		const float32 cx = zone.x + zone.largeur * 0.5f;
+		const float32 cy = zone.y + zone.hauteur * 0.5f;
+		const NkVec4f blanc{ 1.f, 1.f, 1.f, 0.9f };
+		cible->DrawLine(NkVec2f{ cx - 8.f, cy }, NkVec2f{ cx + 8.f, cy }, blanc, 1.5f);
+		cible->DrawLine(NkVec2f{ cx, cy - 8.f }, NkVec2f{ cx, cy + 8.f }, blanc, 1.5f);
+	}
+
 } // namespace fournil

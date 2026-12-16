@@ -8,6 +8,8 @@
 // =============================================================================
 #pragma once
 
+#include "Interaction.h"
+#include "Objets.h"
 #include "Piece.h"
 #include "Tete.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
@@ -25,6 +27,17 @@ namespace fournil {
 		public:
 			void DessinerOeil(nkentseu::renderer::NkRender2D *cible, const Piece &piece, const Oeil &oeil,
 							  const Zone &zone);
+
+			// Les meubles (couleur selon leur état : fixe, mobile, visé, tenu),
+			// la cible de téléportation au sol et le réticule de visée.
+			void DessinerObjets(nkentseu::renderer::NkRender2D *cible, const Objets &objets,
+								const Interaction &interaction, const Oeil &oeil, const Zone &zone);
+
+			// Un segment du monde vu par un œil (découpé au plan proche et à la zone).
+			void Segment(nkentseu::renderer::NkRender2D *cible, const Oeil &oeil, const NkVec3f &a, const NkVec3f &b,
+						 const Zone &zone, const nkentseu::math::NkVec4f &couleur) {
+				Arete(cible, oeil.vueProjection, a, b, zone, couleur);
+			}
 
 		private:
 			void Arete(nkentseu::renderer::NkRender2D *cible, const NkMat4f &vp, const NkVec3f &a, const NkVec3f &b,

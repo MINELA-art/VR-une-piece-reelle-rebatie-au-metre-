@@ -33,3 +33,5 @@ Thumbs.db
 *.tgz
 .nkcode/
 logs/
+# Cache de Jenga
+.jenga/

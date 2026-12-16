@@ -14,5 +14,7 @@ with workspace("FournilVR", location="."):
         consoleapp()
         language("C++")
         cppdialect("C++20")
-        files(["src/piece/**.cpp", "src/piece/**.h"])
+        files(["src/piece/**.cpp", "src/piece/**.h",
+               "src/interaction/**.cpp", "src/interaction/**.h"])
+        includedirs(["src/piece", "src/interaction"])
         user3d()

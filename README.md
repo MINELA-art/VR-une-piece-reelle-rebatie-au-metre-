@@ -32,12 +32,18 @@ jenga run Piece
 
 ou, depuis la racine du dépôt : `Build\Bin\Release-Windows\Piece\Piece.exe` (option `--images N` pour s'arrêter après N images).
 
-Le programme lit les cotes dans `data/piece.txt`, construit la pièce vide, vérifie chaque cote dans la géométrie (tolérance 2 cm) et affiche la pièce vue par l'œil gauche (moitié gauche de la fenêtre) et l'œil droit (moitié droite).
+Le programme lit les cotes dans `data/piece.txt`, construit la pièce, vérifie chaque cote dans la géométrie (tolérance 2 cm) et affiche la pièce vue par l'œil gauche (moitié gauche de la fenêtre) et l'œil droit (moitié droite).
 
 | Touche | Effet |
 |--------|-------|
+| souris | tourner la tête (simulateur NKXR) |
+| `E` | saisir le meuble visé (jaune) / le poser au point du sol regardé |
+| `R` | tourner d'un quart de tour le meuble tenu |
+| `T` | se téléporter au point du sol visé (cercle bleu) |
 | `=` / `-` | écart interpupillaire +1 mm / -1 mm (50 à 80 mm) |
 | Échap | quitter |
+
+Les meubles (four et pétrin fixes ; table, étagère et bac à farine déplaçables) sont lus dans `data/arrangement.txt` et `data/objets/*.obj`.
 
 Le temps d'image est mesuré sur 1000 images et écrit dans `mesures/temps_image.txt`.
 

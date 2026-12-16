@@ -18,12 +18,18 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Choix :** B.
 - **Raison :** le réglage est immédiat (touches `=` et `-`), sans couper la boucle XR ; la projection de chaque œil reste celle rendue par le simulateur.
 
-## Mode de déplacement — à argumenter (S2)
+## S2 — mode de déplacement : la téléportation
 
-Le confort compte autant que la vitesse.
+- **Problème :** la personne servie n'a jamais mis de casque ; elle doit aller d'un poste à l'autre du fournil (pétrin, table, four) sans être malade et sans se perdre. Le confort compte autant que la vitesse.
+- **Option A :** déplacement continu (avancer au stick ou au clavier, comme le simulateur NKXR le fait avec ZQSD/WASD).
+- **Option B :** téléportation : on regarde un point du sol, un cercle le montre, on appuie (T, ou l'action SELECT de la manette) et la tête y est portée d'un coup.
+- **Choix :** B.
+- **Raison :** le déplacement continu fait bouger l'image sans que le corps bouge, ce qui donne le mal des transports aux personnes qui découvrent la VR ; la téléportation ne montre aucun mouvement. Elle reste rapide (un poste = un appui) et elle est sûre : la cible est bornée à 25 cm des murs, et refusée dans un meuble. Le ZQSD du simulateur reste un outil de test pour l'équipe, pas le mode livré.
 
-- **Problème :**
-- **Option A :** (ex. téléportation)
-- **Option B :** (ex. déplacement continu)
-- **Choix :**
-- **Raison :**
+## S2 — saisir les meubles : au regard
+
+- **Problème :** saisir, déplacer et poser cinq meubles dans le simulateur, sans casque ni manettes.
+- **Option A :** une main virtuelle pilotée par la souris (pose de visée de la manette simulée).
+- **Option B :** le regard : le rayon part du centre de la tête dans la direction du regard ; le meuble visé s'éclaire en jaune, E le saisit, il suit le point du sol regardé, R le tourne d'un quart de tour, E le pose.
+- **Choix :** B.
+- **Raison :** la souris tourne déjà la tête dans le simulateur ; un seul rayon sert à la fois à saisir et à se téléporter, et un réticule au centre de chaque œil montre ce qui est visé. Les règles du sujet sont tenues : le four et le pétrin sont fixes (le refus est écrit, et le panneau le dira en S3) ; un meuble ne se pose pas sur un autre ni hors de la pièce. Les meubles sont des fichiers `.obj` (fil de fer) listés dans `data/arrangement.txt`, que la personne servie peut modifier.

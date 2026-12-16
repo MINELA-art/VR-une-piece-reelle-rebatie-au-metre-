@@ -38,6 +38,21 @@ namespace fournil {
 			return false;
 		}
 		ReglerIpd(ipdMm);
+
+		NkXrActionDesc saisir;
+		saisir.name = "saisir";
+		saisir.type = NkXrActionType::NK_XR_ACTION_BOOL;
+		saisir.usage = NkXrActionUsage::NK_XR_USAGE_GRAB;
+		mActSaisir = mActions.CreateAction(saisir);
+		NkXrActionDesc teleporter;
+		teleporter.name = "teleporter";
+		teleporter.type = NkXrActionType::NK_XR_ACTION_BOOL;
+		teleporter.usage = NkXrActionUsage::NK_XR_USAGE_SELECT;
+		mActTeleporter = mActions.CreateAction(teleporter);
+		if (!mSession->AttachActionSet(mActions)) {
+			logger.Warn("Actions XR non attachees : seul le clavier sert");
+		}
+
 		const NkXrSystemInfo info = mSession->GetSystemInfo();
 		logger.Infof("Systeme XR : %s, vue %ux%u par oeil", info.systemName, info.views[0].recommendedWidth,
 					 info.views[0].recommendedHeight);
@@ -48,6 +63,21 @@ namespace fournil {
 		if (mSession) {
 			NkXrSession::Destroy(mSession);
 		}
+	}
+
+	void Tete::Teleporter(const NkVec3f &cible) {
+		mDecalage.x += cible.x - mCentre.x;
+		mDecalage.z += cible.z - mCentre.z;
+		logger.Infof("Teleportation en (%.0f cm, %.0f cm)", cible.x * 100.f, cible.z * 100.f);
+	}
+
+	void Tete::LireActions() {
+		mActionSaisir = false;
+		mActionTeleporter = false;
+		if (!mSession->SyncActions()) return;
+		NkXrActionStateBool etat;
+		if (mSession->GetActionStateBool(mActSaisir, etat) && etat.changed && etat.current) mActionSaisir = true;
+		if (mSession->GetActionStateBool(mActTeleporter, etat) && etat.changed && etat.current) mActionTeleporter = true;
 	}
 
 	void Tete::ReglerIpd(float32 ipdMm) {
@@ -98,6 +128,7 @@ namespace fournil {
 			return true;
 		}
 		mSession->BeginFrame();
+		LireActions();
 
 		mPoseValide = false;
 		NkXrView vues[NK_XR_EYE_COUNT];
@@ -117,7 +148,8 @@ namespace fournil {
 
 	void Tete::CalculerYeux(const NkXrView vues[NK_XR_EYE_COUNT]) {
 		// Centre de la tête : milieu des deux yeux rendus par le simulateur.
-		mCentre = (vues[0].position + vues[1].position) * 0.5f;
+		mCentre = (vues[0].position + vues[1].position) * 0.5f + mDecalage;
+		mRegard = NkXrForward(vues[0].orientation);
 		const float32 demiIpd = mIpdMm * 0.001f * 0.5f;
 
 		for (uint32 i = 0; i < NK_XR_EYE_COUNT; ++i) {

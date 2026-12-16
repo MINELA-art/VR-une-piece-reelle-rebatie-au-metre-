@@ -6,6 +6,10 @@
 //   part et d'autre du centre de la tête, à ±IPD/2 sur l'axe droit de la tête.
 // - Chaque œil a sa propre matrice de vue et sa propre projection, construite
 //   depuis son champ de vision (frustum asymétrique, NkXrProjectionFromFov).
+// - Téléportation : un décalage au sol (x, z) s'ajoute à la pose du
+//   simulateur ; la tête est portée d'un coup au point visé.
+// - Actions XR : GRAB (saisir/poser) et SELECT (téléporter), liées par le
+//   backend au matériel ; le clavier reste le chemin du simulateur.
 // =============================================================================
 #pragma once
 
@@ -49,7 +53,16 @@ namespace fournil {
 			void ChangerIpd(float32 deltaMm) { ReglerIpd(mIpdMm + deltaMm); }
 			float32 IpdMm() const noexcept { return mIpdMm; }
 
+			// Porte la tête au-dessus du point du sol « cible » (x, z).
+			void Teleporter(const NkVec3f &cible);
+
+			// Fronts des actions XR de cette image (vrais une seule image).
+			bool ActionSaisir() const noexcept { return mActionSaisir; }
+			bool ActionTeleporter() const noexcept { return mActionTeleporter; }
+
 			bool PoseValide() const noexcept { return mPoseValide; }
+			// Direction du regard (unitaire), repère de la pièce.
+			const NkVec3f &Regard() const noexcept { return mRegard; }
 			const Oeil &OeilGauche() const noexcept { return mYeux[0]; }
 			const Oeil &OeilDroit() const noexcept { return mYeux[1]; }
 			const NkVec3f &CentreTete() const noexcept { return mCentre; }
@@ -57,7 +70,16 @@ namespace fournil {
 		private:
 			void CalculerYeux(const nkentseu::xr::NkXrView vues[nkentseu::xr::NK_XR_EYE_COUNT]);
 
+			void LireActions();
+
 			nkentseu::xr::NkXrSession *mSession = nullptr;
+			nkentseu::xr::NkXrActionSet mActions;
+			nkentseu::xr::NkXrActionHandle mActSaisir = nkentseu::xr::NK_XR_ACTION_INVALID;
+			nkentseu::xr::NkXrActionHandle mActTeleporter = nkentseu::xr::NK_XR_ACTION_INVALID;
+			bool mActionSaisir = false;
+			bool mActionTeleporter = false;
+			NkVec3f mDecalage{ 0.f, 0.f, 0.f };
+			NkVec3f mRegard{ 0.f, 0.f, -1.f };
 			float32 mIpdMm = 63.f;
 			bool mPoseValide = false;
 			bool mFin = false;
