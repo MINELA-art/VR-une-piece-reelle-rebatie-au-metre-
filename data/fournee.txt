@@ -1,2 +1,11 @@
 # Une fournée : un poste par ligne, dans l'ordre de passage.
 # Format : <poste> <durée en secondes>
+# <poste> est le nom d'un meuble de data/arrangement.txt : petrin, table, etagere, four, bac.
+# La durée sert plus tard (S4/S5) ; elle peut rester à 0.
+# EXEMPLE à faire confirmer par la personne servie (ordre réel des postes et durées).
+bac      0
+petrin   0
+table    0
+etagere  0
+four     0
+table    0
