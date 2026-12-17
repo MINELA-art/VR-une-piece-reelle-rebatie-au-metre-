@@ -16,4 +16,4 @@
 - Aucun temps d'image n'a encore été mesuré sur ma machine (voir MESURES.md).
 - Précision de la pièce : voir docs/PIECE.md.
 - S1 : relevé des cotes du fournil, dix-sept photos et plan coté à l'échelle (commits du 5 décembre :2026).
-- S3 : installation de R3D 1.1.0 et de NKCode 1.8.2, journal, tableau de lisibilité du panneau (docs/PANNEAU.md).
+- S3 : installation de R3D 1.1.0 et de NKCode 1.8.2, journal, tableau de lisibilité du panneau .
