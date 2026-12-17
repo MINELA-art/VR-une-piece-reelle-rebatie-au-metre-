@@ -16,7 +16,7 @@ Mesuré par le programme (`src/piece/TempsImage`) : moyenne, minimum et maximum 
 | Membre | Machine | Méthode | Date | Temps d'image moyen |
 |--------|---------|---------|------|---------------------|
 | Ornela | i7-9750H / GTX 1650, Vulkan | programme, 1000 images après 100 de chauffe, synchronisation verticale active | 16/12/2026 | 16,108 ms (min 14,843, max 17,097) |
-| William |Dell Latitude 5580 | Intel Core i7-7820HQ 2,90 GHz | NVIDIA GeForce 940MX | 16 Go | Windows 10 Pro 10.0.19045 |la date, 17/12/2026 ; la moyenne, 15,581 ms ; le minimum, 7,512 ms ; le maximum, 22,361 ms ; 1000 images après 100 de chauffe ; et le mode Release|
+| William | i7-7820HQ / GeForce 940MX, Release | programme, 1000 images après 100 de chauffe, synchronisation verticale active | 17/12/2026 | 15,581 ms (min 7,512, max 22,361) |
 
 Le temps d'image d'Ornela inclut l'attente de la synchronisation verticale (écran à 60 Hz) : il mesure la cadence, pas le coût du calcul.
 
