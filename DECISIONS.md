@@ -58,3 +58,11 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Choix :** B.
 - **Raison :** le four est le poste fixe le plus important de la fournée : l'entendre aide à s'orienter, et le son baisse quand on s'éloigne (atténuation inverse, plein volume à 0,8 m). En attendant l'enregistrement du vrai four, le son est synthétisé (bruit rose + 100 Hz) ; un fichier `data/sons/four.wav` le remplacera sans changer le code.
 
+
+## S3 — la fournée lue dans un fichier, et quand un poste est « fait » (William)
+
+-**Problème :** le panneau doit dire à la personne servie où aller pendant la fournée, poste après poste, et l'application doit savoir quand elle est arrivée, sans manette ni bouton à apprendre.
+- **Option A :** la personne appuie sur une touche à chaque poste pour dire « j'y suis ».
+- **Option B :** le poste est validé seul quand la tête arrive à moins de 60 cm du bord du meuble (mesuré au sol), puis le panneau passe au poste suivant.
+- **Choix :** B.
+- **Raison :** la personne servie n'a jamais mis de casque : une touche de plus est une chose de plus à apprendre, et un oubli fausserait le trajet. 60 cm, c'est à peu près la longueur d'un bras : on est « au poste » quand on peut travailler dessus. Le fichier `data/fournee.txt` garde le format déjà décidé (`<poste> <durée>`), le poste étant le nom du meuble dans `data/arrangement.txt` : la personne servie change l'ordre des postes avec un simple éditeur de texte. Pendant la fournée, le trajet de la tête est enregistré au sol (la hauteur est ignorée : se pencher n'est pas marcher) et sa longueur brute s'affiche sur le panneau. Le lissage des petits mouvements de tête vient en S4, mesuré contre cette longueur brute.

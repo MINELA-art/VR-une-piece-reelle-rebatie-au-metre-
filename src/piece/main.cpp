@@ -4,7 +4,7 @@
 //
 // Touches : souris = tourner la tête (simulateur NKXR) ;
 //   E = saisir / poser le meuble visé, R = tourner le meuble tenu,
-//   T = se téléporter au point du sol visé ;
+//   T = se téléporter au point du sol visé ; N = rejouer la fournée ;
 //   '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 //
 // Arguments (facultatifs) : --images N   s'arrête seul après N images.
@@ -22,6 +22,7 @@
 #include "NKRenderer/NkRenderer.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 
+#include "Fournee.h"
 #include "Interaction.h"
 #include "Objets.h"
 #include "Panneau.h"
@@ -30,6 +31,8 @@
 #include "SonPlace.h"
 #include "TempsImage.h"
 #include "Tete.h"
+#include "Trajet.h"
+#include "NKTime/NkChrono.h"
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -49,8 +52,10 @@ namespace {
 
 	// Une touche : E / R / T deviennent des commandes, '=' / '-' règlent
 	// l'IPD, Échap demande l'arrêt.
-	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, fournil::Commandes &commandes, bool &tourne) {
+	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, fournil::Commandes &commandes, bool &tourne,
+				bool &rejouer) {
 		switch (evenement.GetKey()) {
+			case NkKey::NK_N: rejouer = true; break;
 			case NkKey::NK_E: commandes.saisir = true; break;
 			case NkKey::NK_R: commandes.tourner = true; break;
 			case NkKey::NK_T: commandes.teleporter = true; break;
@@ -81,6 +86,13 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 	}
 	fournil::Interaction interaction;
+
+	// La fournée (data/fournee.txt) et le trajet de la tête pendant la fournée.
+	fournil::Fournee fournee;
+	const bool fourneeLue = fournee.Charger("data/fournee.txt", objets);
+	fournil::Trajet trajet;
+	nkentseu::NkChrono horloge; // l'heure de chaque point du trajet
+	(void)horloge.Reset();
 
 	// Le panneau, au mur du fond entre le pétrin et le four ; le son, devant
 	// la porte du four.
@@ -144,10 +156,15 @@ int nkmain(const NkEntryState &state) {
 	bool lisibiliteNotee = false;
 	while (tourne && fenetre.IsOpen()) {
 		fournil::Commandes commandes;
+		bool rejouer = image == 0; // la fournée démarre seule à la première image
 		NkEvent *ev = nullptr;
 		while (NkEvents().PollEvent(ev)) {
 			if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
-			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne);
+			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer);
+		}
+		if (rejouer && fourneeLue) {
+			fournee.Recommencer();
+			trajet.Demarrer();
 		}
 		if (!tourne) break;
 
@@ -158,6 +175,16 @@ int nkmain(const NkEntryState &state) {
 		if (tete.PoseValide()) {
 			interaction.MettreAJour(tete.CentreTete(), tete.Regard(), commandes, objets, c, tete);
 			son.Ecouter(tete.CentreTete(), tete.Regard(), tete.Haut());
+
+			// La fournée : on enregistre le trajet tant qu'elle n'est pas finie.
+			trajet.Ajouter(tete.CentreTete(), horloge.Elapsed().ToSeconds());
+			if (fournee.MettreAJour(tete.CentreTete(), objets) && fournee.Finie()) {
+				trajet.Arreter();
+				logger.Infof("[trajet] fournee terminee : %.2f m bruts en %.1f s, %u points", trajet.LongueurBrute(),
+							 trajet.Duree(), trajet.Nombre());
+			}
+			panneau.DefinirFournee(fournee.Consigne(objets),
+								   NkString::Format("Distance parcourue : %.2f m", trajet.LongueurBrute()));
 		}
 
 		if (ecran->BeginFrame()) {

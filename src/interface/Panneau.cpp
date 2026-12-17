@@ -22,6 +22,7 @@ namespace fournil {
 		// Couleurs du texte : 0xRRGGBBAA.
 		constexpr nkentseu::uint32 kBlanc = 0xFFFFFFFFu;
 		constexpr nkentseu::uint32 kJaune = 0xFFD040FFu;
+		constexpr nkentseu::uint32 kBleuClair = 0x80D8FFFFu; // lignes de la fournée
 
 	} // namespace
 
@@ -81,10 +82,16 @@ namespace fournil {
 		// Les lignes : chacune est placée dans la pièce, et sa taille à l'écran
 		// est la hauteur projetée de ses lettres.
 		const nkentseu::renderer::NkFontHandle police = texte->GetDefaultFont();
+		// Ordre : les lignes fixes, puis les 2 lignes de la fournée, puis le message.
 		const NkString &message = interaction.Message();
-		const uint32 nbLignes = kLignesFixes + (message.Length() > 0 ? 1u : 0u);
+		const uint32 kFournee = 2;
+		const uint32 nbLignes = kLignesFixes + kFournee + (message.Length() > 0 ? 1u : 0u);
 		for (uint32 i = 0; i < nbLignes; ++i) {
-			const char *ligne = i < kLignesFixes ? kLignes[i] : message.CStr();
+			const bool fournee = i >= kLignesFixes && i < kLignesFixes + kFournee;
+			const char *ligne = i < kLignesFixes ? kLignes[i]
+							  : fournee			 ? (i == kLignesFixes ? mConsigne.CStr() : mDistance.CStr())
+												 : message.CStr();
+			if (ligne[0] == '\0') continue;
 			const float32 yHaut = y1 - 0.08f - float32(i) * kInterligne - (i >= kLignesFixes ? 0.04f : 0.f);
 			NkVec2f haut, bas, droite;
 			if (!ProjeterPoint(oeil, zone, NkVec3f(x0 + 0.06f, yHaut, z), haut) ||
@@ -103,7 +110,7 @@ namespace fournil {
 				bas.y > zone.y + zone.hauteur) {
 				continue; // la ligne déborderait chez l'autre œil
 			}
-			texte->DrawText(haut, ligne, police, taille, (i == 0 || i >= kLignesFixes) ? kJaune : kBlanc);
+			texte->DrawText(haut, ligne, police, taille, fournee ? kBleuClair : (i == 0 || i >= kLignesFixes) ? kJaune : kBlanc);
 		}
 	}
 

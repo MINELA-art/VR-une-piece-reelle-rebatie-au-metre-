@@ -4,6 +4,8 @@
 // il dit à la personne servie quoi faire, et sa dernière ligne répète le
 // dernier message de l'interaction (« Le four est fixe ... », « Place
 // occupée ... »).
+// Depuis S3 (William) : deux lignes de la fournée, en bleu clair, sous les
+// lignes fixes : le poste où aller, et la distance parcourue.
 //
 // Il est placé dans la pièce (en mètres) et vu par chaque œil avec sa propre
 // projection : ses coins et ses lignes de texte sont projetés, et la taille
@@ -21,7 +23,7 @@ namespace fournil {
 		public:
 			static constexpr uint32 kLignesFixes = 6;
 			static constexpr float32 kLargeur = 1.40f;     // mètres
-			static constexpr float32 kHauteur = 0.95f;
+			static constexpr float32 kHauteur = 1.20f;     // 0,95 m + 2 lignes de fournée
 			static constexpr float32 kBas = 1.50f;         // hauteur du bas du panneau
 			static constexpr float32 kHauteurLettres = 0.065f;
 			static constexpr float32 kInterligne = 0.12f;
@@ -39,8 +41,16 @@ namespace fournil {
 
 			const NkVec3f &Centre() const noexcept { return mCentre; }
 
+			// Les deux lignes de la fournée (vides : rien n'est écrit).
+			void DefinirFournee(const NkString &consigne, const NkString &distance) {
+				mConsigne = consigne;
+				mDistance = distance;
+			}
+
 		private:
 			NkVec3f mCentre{ 0.f, 0.f, 0.f }; // centre du panneau, dans la pièce
+			NkString mConsigne;               // ligne de la fournée : où aller
+			NkString mDistance;               // ligne de la fournée : distance parcourue
 	};
 
 	// Projette un point de la pièce dans la zone d'un œil. Faux s'il est
