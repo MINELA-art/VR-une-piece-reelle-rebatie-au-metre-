@@ -37,8 +37,26 @@ Hauteur des lettres du panneau à l'écran (œil gauche, fenêtre 1600 × 800, m
 
 ## Coût de la stéréo (S4)
 
-| Date | Membre | Machine | Mono (ms) | Stéréo (ms) | Méthode |
-|---|---|---|---|---|---|
+Mesuré le 21/12/2026 sur la machine d'Ornela, lancé avec l'outil d'IA. « Dessin CPU » : le temps des appels à Rendu et à Panneau pour une image (NkChrono, `src/piece/TempsImage`). « Total » : toute l'image, présentation comprise.
+
+| Date | Membre | Machine | Mesure | Mono (ms) | Stéréo (ms) | Méthode |
+|---|---|---|---|---|---|---|
+| 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | dessin CPU | 0,0772 | 0,1315 (× 1,70) | protocole S4 ci-dessous, `--optim 0` |
+| 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | total | 2,2159 | 2,2043 | idem |
+| 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | lignes dessinées par image | 213 | 240 | idem |
+
+**Protocole S4.** Construction Release, synchronisation verticale coupée, fenêtre 1600 × 800 demandée (1598 × 792 obtenue), tête figée près de la porte, face au fond. Chaque lancement donne la médiane de 1000 images après 100 de chauffe ; 3 lancements par configuration, en alternance ; le chiffre retenu est la médiane des 3. Les 3 lancements sont dans `mesures/stereo_mono.txt`, `mesures/stereo_stereo.txt` et `mesures/optim_apres.txt`. Pour refaire une mesure (PowerShell) :
+
+```
+$env:NK_XR_SIM_POSE="0,-15,2.49,1.70,-0.30"; $env:NK_GFX_BACKEND="opengl"
+Build\Bin\Release-Windows\Piece\Piece.exe --images 1101 --vsync 0 --discret 1 --yeux 2 --optim 0 --mesure mesures/essai.txt
+```
+
+**Lecture.**
+- La deuxième vue coûte 0,054 ms de calcul par image. Elle ne double pas le dessin : la vue unique couvre toute la fenêtre, avec un champ horizontal plus large qu'un œil, donc 213 lignes contre 120 par œil.
+- Le total ne montre pas ce coût : environ 2 ms partent dans la présentation, dont les variations sont plus grandes que 0,054 ms.
+
+**Essais écartés.** Avec Vulkan (l'API par défaut) et la synchronisation coupée, le seul lancement essayé a perdu la carte graphique (`VK_ERROR_DEVICE_LOST`) ; avec la synchronisation, aucun problème. Avec DirectX 11, l'écran a bridé la plupart des lancements à 16 ms, et le temps CPU devenait instable. D'où OpenGL pour cette mesure.
 
 ## Optimisation avant / après (S4)
 
