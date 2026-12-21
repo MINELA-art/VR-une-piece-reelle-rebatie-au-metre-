@@ -39,7 +39,12 @@ namespace fournil {
 				Arete(cible, oeil.vueProjection, a, b, zone, couleur);
 			}
 
+			// Segments envoyés au moteur depuis RemettreAZero (compteur de mesure).
+			uint32 Lignes() const noexcept { return mLignes; }
+			void RemettreAZero() noexcept { mLignes = 0; }
+
 		private:
+			uint32 mLignes = 0;
 			void Arete(nkentseu::renderer::NkRender2D *cible, const NkMat4f &vp, const NkVec3f &a, const NkVec3f &b,
 					   const Zone &zone, const nkentseu::math::NkVec4f &couleur);
 	};

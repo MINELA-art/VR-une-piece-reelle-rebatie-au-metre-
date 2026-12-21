@@ -67,6 +67,10 @@ namespace fournil {
 			const NkVec3f &Haut() const noexcept { return mHaut; }
 			const Oeil &OeilGauche() const noexcept { return mYeux[0]; }
 			const Oeil &OeilDroit() const noexcept { return mYeux[1]; }
+			// Une seule vue, depuis le centre de la tête (--yeux 1). Même champ
+			// vertical qu'un œil ; « elargir » = largeur de la vue / largeur de la
+			// zone d'un œil, pour que l'image ne soit pas étirée.
+			Oeil OeilCentre(float32 elargir) const;
 			const NkVec3f &CentreTete() const noexcept { return mCentre; }
 
 		private:
@@ -81,10 +85,12 @@ namespace fournil {
 			bool mActionSaisir = false;
 			bool mActionTeleporter = false;
 			NkVec3f mDecalage{ 0.f, 0.f, 0.f };
+			nkentseu::math::NkQuatf mOrientation{};
 			NkVec3f mRegard{ 0.f, 0.f, -1.f };
 			NkVec3f mHaut{ 0.f, 1.f, 0.f };
 			float32 mIpdMm = 63.f;
 			bool mPoseValide = false;
+			bool mPoseNotee = false; // dernier état écrit dans le journal
 			bool mFin = false;
 			NkVec3f mCentre{ 0.f, 0.f, 0.f };
 			Oeil mYeux[nkentseu::xr::NK_XR_EYE_COUNT];

@@ -7,7 +7,9 @@
 //   T = se téléporter au point du sol visé ; N = rejouer la fournée ;
 //   '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 //
-// Arguments (facultatifs) : --images N   s'arrête seul après N images.
+// Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
+//   N images ; --yeux 1|2   une vue ou la stéréo ; --vsync 0|1 ;
+//   --mesure FICHIER   y ajoute les temps d'image.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
 #include "NKWindow/NKMain.h"
@@ -25,6 +27,7 @@
 #include "Fournee.h"
 #include "Interaction.h"
 #include "Objets.h"
+#include "Options.h"
 #include "Panneau.h"
 #include "Piece.h"
 #include "Rendu.h"
@@ -42,13 +45,11 @@ NK_REGISTER_ENTRY_APPDATA_UPDATER(ConfigurerApplication)
 
 namespace {
 
-	uint64 LireImages(const NkEntryState &state) {
-		for (usize i = 0; i + 1 < state.args.Size(); ++i) {
-			uint64 n = 0;
-			if (state.args[i] == "--images" && state.args[i + 1].ToUInt64(n)) return n;
-		}
-		return 0;
-	}
+	// Une vue à dessiner : un œil (ou le centre de la tête) et sa zone de fenêtre.
+	struct Vue {
+		fournil::Oeil oeil;
+		fournil::Zone zone;
+	};
 
 	// Une touche : E / R / T deviennent des commandes, '=' / '-' règlent
 	// l'IPD, Échap demande l'arrêt.
@@ -69,7 +70,8 @@ namespace {
 } // namespace
 
 int nkmain(const NkEntryState &state) {
-	const uint64 imagesMax = LireImages(state);
+	fournil::Options options;
+	options.Lire(state.args);
 
 	fournil::Piece piece;
 	if (!piece.Charger("data/piece.txt")) {
@@ -111,7 +113,7 @@ int nkmain(const NkEntryState &state) {
 	cfg.width = 1600;
 	cfg.height = 800;
 	cfg.centered = true;
-	cfg.vsync = true;
+	cfg.vsync = options.vsync;
 	NkWindow fenetre(cfg);
 	if (!fenetre.IsValid()) {
 		logger.Errorf("[fournil] la fenetre n'a pas pu s'ouvrir");
@@ -129,13 +131,19 @@ int nkmain(const NkEntryState &state) {
 	devInit.surface = fenetre.GetSurfaceDesc();
 	devInit.width = fenetre.GetSize().x;
 	devInit.height = fenetre.GetSize().y;
+	devInit.context.vulkan.vsync = options.vsync;
+	devInit.context.dx11.vsync = options.vsync;
+	devInit.context.dx12.vsync = options.vsync;
+	if (!options.vsync) devInit.context.opengl.swapInterval = NkGLSwapInterval::NK_GL_SWAP_IMMEDIATE;
 	NkIDevice *device = NkDeviceFactory::CreateAutoDetect(devInit);
 	if (device == nullptr) {
 		logger.Errorf("[fournil] aucune API graphique disponible");
 		tete.Detruire();
 		return 4;
 	}
-	NkRenderer *ecran = NkRenderer::Create(device, NkRendererConfig::For2D(devInit.api, devInit.width, devInit.height));
+	NkRendererConfig configRendu = NkRendererConfig::For2D(devInit.api, devInit.width, devInit.height);
+	configRendu.vsync = options.vsync;
+	NkRenderer *ecran = NkRenderer::Create(device, configRendu);
 	if (ecran == nullptr || !ecran->Initialize()) {
 		logger.Errorf("[fournil] le renderer n'a pas pu s'initialiser");
 		tete.Detruire();
@@ -146,11 +154,17 @@ int nkmain(const NkEntryState &state) {
 
 	const float32 l = float32(devInit.width);
 	const float32 h = float32(devInit.height);
-	const fournil::Zone gauche{ 0.f, 0.f, l * 0.5f, h };
-	const fournil::Zone droite{ l * 0.5f, 0.f, l * 0.5f, h };
+	// Stéréo : un œil par moitié de fenêtre. Une seule vue : toute la fenêtre.
+	Vue vues[2];
+	const uint32 nbVues = options.yeux;
+	vues[0].zone = { 0.f, 0.f, nbVues == 2 ? l * 0.5f : l, h };
+	vues[1].zone = { l * 0.5f, 0.f, l * 0.5f, h };
 
 	fournil::Rendu rendu;
 	fournil::TempsImage temps;
+	temps.Configurer(options.mesure, !options.mesure.Empty(),
+					 NkString::Format("yeux %u, vsync %u, fenetre %ux%u, %s", options.yeux, options.vsync ? 1u : 0u,
+									  devInit.width, devInit.height, NkGraphicsApiName(devInit.api)));
 	uint64 image = 0;
 	bool tourne = true;
 	bool lisibiliteNotee = false;
@@ -187,35 +201,50 @@ int nkmain(const NkEntryState &state) {
 								   NkString::Format("Distance parcourue : %.2f m", trajet.LongueurBrute()));
 		}
 
+		if (tete.PoseValide()) {
+			if (nbVues == 2) {
+				vues[0].oeil = tete.OeilGauche();
+				vues[1].oeil = tete.OeilDroit();
+			}
+			else {
+				vues[0].oeil = tete.OeilCentre(2.f); // la fenêtre fait deux fois la zone d'un œil
+			}
+		}
+		temps.FinEtape(fournil::Etape::TETE);
+
+		rendu.RemettreAZero();
 		if (ecran->BeginFrame()) {
+			temps.FinEtape(fournil::Etape::DEBUT);
 			if (NkRender2D *r2d = ecran->GetRender2D()) {
 				r2d->FillRect({ 0.f, 0.f, l, h }, { 18.f / 255.f, 18.f / 255.f, 24.f / 255.f, 1.f });
 				if (tete.PoseValide()) {
-					rendu.DessinerOeil(r2d, piece, tete.OeilGauche(), gauche);
-					rendu.DessinerOeil(r2d, piece, tete.OeilDroit(), droite);
-					rendu.DessinerObjets(r2d, objets, interaction, tete.OeilGauche(), gauche);
-					rendu.DessinerObjets(r2d, objets, interaction, tete.OeilDroit(), droite);
 					NkTextRenderer *texte = ecran->GetTextRenderer();
-					panneau.Dessiner(r2d, texte, rendu, interaction, tete.OeilGauche(), gauche);
-					panneau.Dessiner(r2d, texte, rendu, interaction, tete.OeilDroit(), droite);
+					for (uint32 v = 0; v < nbVues; ++v) rendu.DessinerOeil(r2d, piece, vues[v].oeil, vues[v].zone);
+					for (uint32 v = 0; v < nbVues; ++v)
+						rendu.DessinerObjets(r2d, objets, interaction, vues[v].oeil, vues[v].zone);
+					temps.FinEtape(fournil::Etape::LIGNES);
+					for (uint32 v = 0; v < nbVues; ++v)
+						panneau.Dessiner(r2d, texte, rendu, interaction, vues[v].oeil, vues[v].zone);
 					if (!lisibiliteNotee) {
 						lisibiliteNotee = true;
 						const NkVec3f &t = tete.CentreTete();
 						const NkVec3f &p = panneau.Centre();
 						const float32 dx = p.x - t.x, dy = p.y - t.y, dz = p.z - t.z;
-						logger.Infof("[panneau] lettres de %.1f px (oeil gauche) a %.2f m du panneau",
-									 panneau.HauteurLettresPx(tete.OeilGauche(), gauche),
+						logger.Infof("[panneau] lettres de %.1f px (premiere vue) a %.2f m du panneau",
+									 panneau.HauteurLettresPx(vues[0].oeil, vues[0].zone),
 									 nkentseu::math::NkSqrt(dx * dx + dy * dy + dz * dz));
 					}
 				}
 			}
+			temps.FinEtape(fournil::Etape::PANNEAU);
 			ecran->Present(); // Present avant EndFrame : Present soumet l'image
 			ecran->EndFrame();
+			temps.FinEtape(fournil::Etape::PRESENTATION);
 		}
-		temps.Fin();
+		temps.Fin(rendu.Lignes(), tete.PoseValide());
 
 		++image;
-		if (imagesMax != 0 && image >= imagesMax) tourne = false;
+		if (options.images != 0 && image >= options.images) tourne = false;
 	}
 
 	logger.Infof("[fournil] %llu images, %u teleportation(s)", (unsigned long long)image, interaction.Teleportations());

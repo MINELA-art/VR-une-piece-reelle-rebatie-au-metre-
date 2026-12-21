@@ -137,6 +137,11 @@ namespace fournil {
 			CalculerYeux(vues);
 			mPoseValide = true;
 		}
+		if (mPoseValide != mPoseNotee) {
+			mPoseNotee = mPoseValide;
+			logger.Infof("[tete] pose %s (etat XR %u, a dessiner %u)", mPoseValide ? "valide" : "perdue", uint32(etat),
+						 image.shouldRender ? 1u : 0u);
+		}
 
 		// Semaine 1 : l'image est dessinée dans la fenêtre du simulateur, aucune
 		// couche n'est encore soumise au compositeur XR.
@@ -146,9 +151,24 @@ namespace fournil {
 		return true;
 	}
 
+	Oeil Tete::OeilCentre(float32 elargir) const {
+		Oeil oeil = mYeux[0];
+		oeil.position = mCentre;
+		NkXrPose pose;
+		pose.position = mCentre;
+		pose.orientation = mOrientation;
+		oeil.vue = pose.ToViewMatrix();
+		oeil.projection = NkXrProjectionFromFov(oeil.fov, kProche, kLoin, false);
+		oeil.projection.mat[0][0] /= elargir; // champ horizontal : tangentes x elargir
+		oeil.projection.mat[2][0] = 0.f;      // vue centrée, sans le décentrage d'un œil
+		oeil.vueProjection = Multiplier(oeil.projection, oeil.vue);
+		return oeil;
+	}
+
 	void Tete::CalculerYeux(const NkXrView vues[NK_XR_EYE_COUNT]) {
 		// Centre de la tête : milieu des deux yeux rendus par le simulateur.
 		mCentre = (vues[0].position + vues[1].position) * 0.5f + mDecalage;
+		mOrientation = vues[0].orientation;
 		mRegard = NkXrForward(vues[0].orientation);
 		mHaut = NkXrUp(vues[0].orientation);
 		const float32 demiIpd = mIpdMm * 0.001f * 0.5f;

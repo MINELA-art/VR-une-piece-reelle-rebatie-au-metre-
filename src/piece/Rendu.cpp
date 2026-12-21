@@ -95,6 +95,7 @@ namespace fournil {
 		NkVec2f ea = Ecran(ca), eb = Ecran(cb);
 		if (CouperALaZone(zone, ea, eb)) {
 			cible->DrawLine(ea, eb, couleur, 1.5f);
+			++mLignes;
 		}
 	}
 
@@ -162,6 +163,7 @@ namespace fournil {
 		const NkVec4f blanc{ 1.f, 1.f, 1.f, 0.9f };
 		cible->DrawLine(NkVec2f{ cx - 8.f, cy }, NkVec2f{ cx + 8.f, cy }, blanc, 1.5f);
 		cible->DrawLine(NkVec2f{ cx, cy - 8.f }, NkVec2f{ cx, cy + 8.f }, blanc, 1.5f);
+		mLignes += 2;
 	}
 
 } // namespace fournil
