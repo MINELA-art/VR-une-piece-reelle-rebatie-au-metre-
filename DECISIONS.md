@@ -74,3 +74,19 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** regrouper toutes les lignes en un seul envoi au moteur.
 - **Choix :** A.
 - **Raison :** passer d'une vue à deux n'ajoute que 27 lignes tracées (213 à 240) mais 0,044 ms de calcul sur les lignes (0,0640 à 0,1077) : le temps va surtout dans les transformations, pas dans l'envoi ; et NkRender2D regroupe déjà les lignes lui-même. Résultat : lignes 0,1077 → 0,0480 ms, dessin 0,1315 → 0,0722 ms (− 45 %), mêmes 240 lignes. Le total de l'image (environ 2,2 ms, surtout la présentation) ne bouge pas. L'ancien dessin reste accessible par `--optim 0` pour refaire la mesure (MESURES.md).
+
+## S4 — 21 décembre 2026 : deux têtes en réseau, UDP de pair à pair (PJ-4067)
+
+- **Problème :** deux instances du programme doivent se montrer leurs têtes : la pose de l'autre (centre, regard, haut), environ 30 fois par seconde.
+- **Option A :** TCP, avec un serveur (une instance reçoit tout et redistribue).
+- **Option B :** UDP, de pair à pair : chaque instance envoie sa pose directement à l'autre.
+- **Choix :** B.
+- **Raison :** une pose perdue ne vaut pas la peine d'être renvoyée, la suivante arrive 33 ms plus tard ; TCP la renverrait et retarderait toutes les suivantes. À deux, un serveur n'apporte rien. Chaque paquet porte un numéro de séquence (une pose en retard est jetée) et son heure d'envoi (pour la latence, S5). Si l'autre se tait une seconde, sa tête disparaît. Le guide écoute sur le port 47067 et la personne servie sur 47068 ; à l'adresse 127.0.0.1, rien n'est ouvert vers l'extérieur.
+
+## S4 — 21 décembre 2026 : quel kit pour le réseau
+
+- **Problème :** NKNetwork n'est pas dans R3D 1.1.0, et le kit NKNetwork (1.0.0, seule version publiée) apporte ses propres bibliothèques de base, construites différemment.
+- **Option A :** télécharger NKCanvasReseau 1.1.0, publié le même jour que R3D 1.1.0, et n'en prendre que NKNetwork.
+- **Option B :** du kit NKNetwork 1.0.0, ne lier que la bibliothèque NKNetwork, avec les bases de R3D 1.1.0.
+- **Choix :** B.
+- **Raison :** le kit était déjà sur la machine (empreinte SHA-256 conforme à celle de la release), l'édition des liens passe et les deux instances échangent leurs poses. Limite : la bibliothèque date d'une livraison plus ancienne que ses bases ; si un comportement étrange apparaît, passer à l'option A.
