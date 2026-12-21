@@ -7,6 +7,12 @@ from Jenga import *
 kitpaths("kits")
 loadkit("R3D")
 
+# Réseau (PJ-4067) : le kit NKNetwork 1.0.0, décompressé dans kits/NKNetwork.
+# On n'en prend que la bibliothèque NKNetwork et ses en-têtes : ses bases
+# (NKCore, NKMemory...) sont celles de R3D 1.1.0, un module n'est lié qu'une fois.
+import os
+KIT_RESEAU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kits", "NKNetwork").replace("\\", "/")
+
 with workspace("FournilVR", location="."):
     configurations(["Debug", "Release"])
 
@@ -16,6 +22,11 @@ with workspace("FournilVR", location="."):
         cppdialect("C++20")
         files(["src/piece/**.cpp", "src/piece/**.h",
                "src/interaction/**.cpp", "src/interaction/**.h",
-               "src/interface/**.cpp", "src/interface/**.h"])
-        includedirs(["src/piece", "src/interaction", "src/interface"])
+               "src/interface/**.cpp", "src/interface/**.h",
+               "src/reseau/**.cpp", "src/reseau/**.h"])
+        includedirs(["src/piece", "src/interaction", "src/interface", "src/reseau"])
         user3d()
+        includedirs([KIT_RESEAU + "/include"])  # après R3D : ses en-têtes de base passent d'abord
+        for config in ["Debug", "Release"]:
+            with filter("system:Windows && configurations:" + config):
+                links([KIT_RESEAU + "/lib/" + config + "-Windows/NKNetwork.lib", "ws2_32", "secur32", "crypt32"])

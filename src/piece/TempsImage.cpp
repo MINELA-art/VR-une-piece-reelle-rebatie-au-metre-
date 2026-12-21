@@ -13,7 +13,7 @@ namespace fournil {
 
 	void TempsImage::Configurer(const nkentseu::NkString &fichier, bool ajouter,
 								const nkentseu::NkString &configuration) {
-		if (!fichier.Empty()) mFichier = fichier;
+		mFichier = fichier;
 		mAjouter = ajouter;
 		mConfiguration = configuration;
 	}
@@ -80,6 +80,7 @@ namespace fournil {
 		texte += mLignes.Ligne("lignes dessinees par image");
 		logger.Infof("[temps d'image] %s", texte.CStr());
 
+		if (mFichier.Empty()) return;
 		nkentseu::NkDirectory::Create("mesures");
 		if (mAjouter) {
 			texte += "\n";

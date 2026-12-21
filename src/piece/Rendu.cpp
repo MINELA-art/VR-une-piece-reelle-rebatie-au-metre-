@@ -246,4 +246,21 @@ namespace fournil {
 		mLignes += 2;
 	}
 
+	void Rendu::DessinerTete(nkentseu::renderer::NkRender2D *cible, const PoseTete &tete, const Oeil &oeil,
+							 const Zone &zone, const NkVec4f &couleur) {
+		const NkVec3f avant = tete.regard.Normalized();
+		const NkVec3f droite = avant.Cross(tete.haut).Normalized();
+		const NkVec3f haut = droite.Cross(avant);
+		const NkVec3f x = droite * 0.10f, y = haut * 0.125f, z = avant * 0.11f; // demi-côtés
+		const NkVec3f &o = tete.centre;
+		const NkVec3f c[8] = {
+			o - x - y - z, o + x - y - z, o + x - y + z, o - x - y + z,
+			o - x + y - z, o + x + y - z, o + x + y + z, o - x + y + z,
+		};
+		for (const auto &arete : kAretes) {
+			Arete(cible, oeil.vueProjection, c[arete[0]], c[arete[1]], zone, couleur);
+		}
+		Arete(cible, oeil.vueProjection, o + z, o + z + avant * 0.40f, zone, couleur);
+	}
+
 } // namespace fournil

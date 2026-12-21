@@ -31,7 +31,7 @@ namespace fournil {
 			static constexpr uint32 kChauffe = 100;
 			static constexpr uint32 kEchantillons = 1000;
 
-			// fichier : où écrire. ajouter : vrai = à la suite (plusieurs
+			// fichier : où écrire (vide = la console seulement). ajouter : vrai = à la suite (plusieurs
 			// lancements dans un fichier), faux = le fichier est remplacé.
 			// configuration : une ligne qui décrit le lancement.
 			void Configurer(const nkentseu::NkString &fichier, bool ajouter, const nkentseu::NkString &configuration);

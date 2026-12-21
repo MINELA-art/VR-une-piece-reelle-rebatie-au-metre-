@@ -10,7 +10,9 @@
 // Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
 //   N images ; --yeux 1|2   une vue ou la stéréo ; --vsync 0|1 ;
 //   --optim 0|1   le dessin d'avant S4 ou le dessin optimisé ;
-//   --mesure FICHIER   y ajoute les temps d'image.
+//   --mesure FICHIER   y ajoute les temps d'image ; --fenetre 800x400 ;
+//   --discret 1   la fenêtre ne prend pas le clavier et reste visible ;
+//   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
 #include "NKWindow/NKMain.h"
@@ -32,6 +34,7 @@
 #include "Panneau.h"
 #include "Piece.h"
 #include "Rendu.h"
+#include "Reseau.h"
 #include "SonPlace.h"
 #include "TempsImage.h"
 #include "Tete.h"
@@ -111,9 +114,19 @@ int nkmain(const NkEntryState &state) {
 
 	NkWindowConfig cfg;
 	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | Echap : quitter";
-	cfg.width = 1600;
-	cfg.height = 800;
+	cfg.width = options.largeur;
+	cfg.height = options.hauteur;
 	cfg.centered = true;
+	cfg.noActivate = options.discret;
+	cfg.alwaysOnTop = options.discret; // cachée, elle serait bridée à la cadence de l'écran
+	if (options.role != fournil::RoleReseau::AUCUN) {
+		// Deux instances sur le même écran : le guide à gauche, la personne servie à droite.
+		const bool guide = options.role == fournil::RoleReseau::GUIDE;
+		cfg.title = guide ? "Fournil VR - guide" : "Fournil VR - personne servie";
+		cfg.centered = false;
+		cfg.x = guide ? 0 : int32(options.largeur) + 16;
+		cfg.y = 60;
+	}
 	cfg.vsync = options.vsync;
 	NkWindow fenetre(cfg);
 	if (!fenetre.IsValid()) {
@@ -122,7 +135,9 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	const fournil::Cotes &c = piece.LesCotes();
-	const NkVec3f depart(c.solLongueur * 0.5f, 1.70f, -c.solLargeur * 0.5f);
+	// Le guide (ou une personne seule) part du centre, la personne servie de la porte.
+	const NkVec3f depart(c.solLongueur * 0.5f, 1.70f,
+						 options.role == fournil::RoleReseau::SERVIE ? -0.60f : -c.solLargeur * 0.5f);
 	fournil::Tete tete;
 	if (!tete.Creer(&fenetre, c.ipdMm, depart)) {
 		return 3;
@@ -164,9 +179,20 @@ int nkmain(const NkEntryState &state) {
 	fournil::Rendu rendu;
 	rendu.Optimiser(options.optim);
 	fournil::TempsImage temps;
-	temps.Configurer(options.mesure, !options.mesure.Empty(),
+	// À deux instances, le fichier par défaut n'est pas écrit (chacune effacerait l'autre).
+	const bool seul = options.role == fournil::RoleReseau::AUCUN;
+	const NkString fichierMesure = (options.mesure.Empty() && seul) ? NkString("mesures/temps_image.txt") : options.mesure;
+	temps.Configurer(fichierMesure, !options.mesure.Empty(),
 					 NkString::Format("yeux %u, optim %u, vsync %u, fenetre %ux%u, %s", options.yeux, options.optim ? 1u : 0u,
 									  options.vsync ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api)));
+	fournil::Reseau reseau;
+	if (!seul && !reseau.Demarrer(options.role, options.pair, uint16(options.port))) {
+		logger.Warn("[reseau] le programme continue seul");
+	}
+	// La couleur dit le rôle de l'autre : magenta = le guide, vert clair = la personne servie.
+	const math::NkVec4f couleurAutre = options.role == fournil::RoleReseau::SERVIE
+										   ? math::NkVec4f{ 1.00f, 0.35f, 0.90f, 1.f }
+										   : math::NkVec4f{ 0.60f, 1.00f, 0.45f, 1.f };
 	uint64 image = 0;
 	bool tourne = true;
 	bool lisibiliteNotee = false;
@@ -204,6 +230,7 @@ int nkmain(const NkEntryState &state) {
 		}
 
 		if (tete.PoseValide()) {
+			reseau.MettreAJour({ tete.CentreTete(), tete.Regard(), tete.Haut() });
 			if (nbVues == 2) {
 				vues[0].oeil = tete.OeilGauche();
 				vues[1].oeil = tete.OeilDroit();
@@ -227,6 +254,12 @@ int nkmain(const NkEntryState &state) {
 					temps.FinEtape(fournil::Etape::LIGNES);
 					for (uint32 v = 0; v < nbVues; ++v)
 						panneau.Dessiner(r2d, texte, rendu, interaction, vues[v].oeil, vues[v].zone);
+					// Après le panneau : accroché au mur, il est toujours derrière la tête.
+					fournil::PoseTete autre;
+					if (reseau.Autre(autre)) {
+						for (uint32 v = 0; v < nbVues; ++v)
+							rendu.DessinerTete(r2d, autre, vues[v].oeil, vues[v].zone, couleurAutre);
+					}
 					if (!lisibiliteNotee) {
 						lisibiliteNotee = true;
 						const NkVec3f &t = tete.CentreTete();
@@ -250,6 +283,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	logger.Infof("[fournil] %llu images, %u teleportation(s)", (unsigned long long)image, interaction.Teleportations());
+	reseau.Arreter();
 	son.Arreter();
 	tete.Detruire();
 	NkRenderer::Destroy(ecran);

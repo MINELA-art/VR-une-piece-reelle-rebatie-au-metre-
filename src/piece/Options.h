@@ -5,6 +5,7 @@
 #pragma once
 
 #include "NKContainers/String/NkString.h"
+#include "Reseau.h"
 #include "NKContainers/Sequential/NkVector.h"
 
 namespace fournil {
@@ -19,6 +20,14 @@ namespace fournil {
 		uint32 yeux = 2;     // --yeux 1|2 : une vue depuis le centre de la tête, ou la stéréo
 		bool vsync = true;   // --vsync 0|1 : attendre l'écran ou non
 		NkString mesure;     // --mesure FICHIER : y ajoute les temps d'image
+		uint32 largeur = 1600; // --fenetre LxH : taille de la fenêtre
+		uint32 hauteur = 800;
+		bool discret = false; // --discret 0|1 : ne prend pas le clavier, reste au-dessus (mesures)
+
+		// Deux instances (PJ-4067) : --role guide|servie --pair 127.0.0.1 --port 47067
+		RoleReseau role = RoleReseau::AUCUN;
+		NkString pair = "127.0.0.1"; // adresse IPv4 de l'autre
+		uint32 port = 47067;         // port du guide ; la personne servie prend le suivant
 
 		void Lire(const nkentseu::NkVector<NkString> &args);
 	};

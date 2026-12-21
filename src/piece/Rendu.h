@@ -18,6 +18,7 @@
 #include "Interaction.h"
 #include "Objets.h"
 #include "Piece.h"
+#include "Reseau.h"
 #include "Tete.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 
@@ -45,6 +46,11 @@ namespace fournil {
 			// la cible de téléportation au sol et le réticule de visée.
 			void DessinerObjets(nkentseu::renderer::NkRender2D *cible, const Objets &objets,
 								const Interaction &interaction, const Oeil &oeil, const Zone &zone);
+
+			// La tête de l'autre personne (réseau) : une boîte de 20 x 25 x 22 cm
+			// tournée comme sa tête, et un trait de 40 cm dans son regard.
+			void DessinerTete(nkentseu::renderer::NkRender2D *cible, const PoseTete &tete, const Oeil &oeil,
+							  const Zone &zone, const nkentseu::math::NkVec4f &couleur);
 
 			// Un segment du monde vu par un œil (découpé au plan proche et à la zone).
 			void Segment(nkentseu::renderer::NkRender2D *cible, const Oeil &oeil, const NkVec3f &a, const NkVec3f &b,
