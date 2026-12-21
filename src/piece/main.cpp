@@ -9,6 +9,7 @@
 //
 // Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
 //   N images ; --yeux 1|2   une vue ou la stéréo ; --vsync 0|1 ;
+//   --optim 0|1   le dessin d'avant S4 ou le dessin optimisé ;
 //   --mesure FICHIER   y ajoute les temps d'image.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
@@ -161,10 +162,11 @@ int nkmain(const NkEntryState &state) {
 	vues[1].zone = { l * 0.5f, 0.f, l * 0.5f, h };
 
 	fournil::Rendu rendu;
+	rendu.Optimiser(options.optim);
 	fournil::TempsImage temps;
 	temps.Configurer(options.mesure, !options.mesure.Empty(),
-					 NkString::Format("yeux %u, vsync %u, fenetre %ux%u, %s", options.yeux, options.vsync ? 1u : 0u,
-									  devInit.width, devInit.height, NkGraphicsApiName(devInit.api)));
+					 NkString::Format("yeux %u, optim %u, vsync %u, fenetre %ux%u, %s", options.yeux, options.optim ? 1u : 0u,
+									  options.vsync ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api)));
 	uint64 image = 0;
 	bool tourne = true;
 	bool lisibiliteNotee = false;
@@ -212,11 +214,11 @@ int nkmain(const NkEntryState &state) {
 		}
 		temps.FinEtape(fournil::Etape::TETE);
 
-		rendu.RemettreAZero();
 		if (ecran->BeginFrame()) {
 			temps.FinEtape(fournil::Etape::DEBUT);
 			if (NkRender2D *r2d = ecran->GetRender2D()) {
 				r2d->FillRect({ 0.f, 0.f, l, h }, { 18.f / 255.f, 18.f / 255.f, 24.f / 255.f, 1.f });
+				rendu.Preparer(piece, objets);
 				if (tete.PoseValide()) {
 					NkTextRenderer *texte = ecran->GetTextRenderer();
 					for (uint32 v = 0; v < nbVues; ++v) rendu.DessinerOeil(r2d, piece, vues[v].oeil, vues[v].zone);

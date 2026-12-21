@@ -39,6 +39,35 @@ namespace fournil {
 			}
 		}
 
+		// En dessous, un point est derrière l'œil (plan proche).
+		constexpr float32 kWMin = 1e-3f;
+
+		// Division par w, puis pixels de la zone.
+		NkVec2f Ecran(const NkVec4f &p, const Zone &zone) {
+			const float32 nx = p.x / p.w;
+			const float32 ny = p.y / p.w;
+			return NkVec2f{ zone.x + (nx * 0.5f + 0.5f) * zone.largeur,
+							zone.y + (1.f - (ny * 0.5f + 0.5f)) * zone.hauteur };
+		}
+
+		// Les 8 coins et les 12 arêtes d'une boîte.
+		void Coins(const Boite &bt, NkVec3f c[8]) {
+			const NkVec3f &m = bt.min;
+			const NkVec3f &M = bt.max;
+			c[0] = NkVec3f(m.x, m.y, m.z);
+			c[1] = NkVec3f(M.x, m.y, m.z);
+			c[2] = NkVec3f(M.x, m.y, M.z);
+			c[3] = NkVec3f(m.x, m.y, M.z);
+			c[4] = NkVec3f(m.x, M.y, m.z);
+			c[5] = NkVec3f(M.x, M.y, m.z);
+			c[6] = NkVec3f(M.x, M.y, M.z);
+			c[7] = NkVec3f(m.x, M.y, M.z);
+		}
+		const int kAretes[12][2] = {
+			{ 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 },
+			{ 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 },
+		};
+
 		// Garde la partie du segment d'écran [a, b] qui tombe dans la zone
 		// (Liang-Barsky). Faux si rien n'est dans la zone.
 		bool CouperALaZone(const Zone &z, NkVec2f &a, NkVec2f &b) {
@@ -71,9 +100,11 @@ namespace fournil {
 
 	void Rendu::Arete(nkentseu::renderer::NkRender2D *cible, const NkMat4f &vp, const NkVec3f &a, const NkVec3f &b,
 					  const Zone &zone, const NkVec4f &couleur) {
-		constexpr float32 kWMin = 1e-3f;
-		NkVec4f ca = Transformer(vp, a);
-		NkVec4f cb = Transformer(vp, b);
+		Decouper(cible, Transformer(vp, a), Transformer(vp, b), zone, couleur);
+	}
+
+	void Rendu::Decouper(nkentseu::renderer::NkRender2D *cible, NkVec4f ca, NkVec4f cb, const Zone &zone,
+						 const NkVec4f &couleur) {
 		if (ca.w < kWMin && cb.w < kWMin) {
 			return;
 		}
@@ -86,17 +117,59 @@ namespace fournil {
 			cb = Melanger(cb, ca, (kWMin - cb.w) / (ca.w - cb.w));
 		}
 
-		auto Ecran = [&zone](const NkVec4f &p) {
-			const float32 nx = p.x / p.w;
-			const float32 ny = p.y / p.w;
-			return NkVec2f{ zone.x + (nx * 0.5f + 0.5f) * zone.largeur,
-							zone.y + (1.f - (ny * 0.5f + 0.5f)) * zone.hauteur };
-		};
-		NkVec2f ea = Ecran(ca), eb = Ecran(cb);
+		NkVec2f ea = Ecran(ca, zone), eb = Ecran(cb, zone);
 		if (CouperALaZone(zone, ea, eb)) {
 			cible->DrawLine(ea, eb, couleur, 1.5f);
 			++mLignes;
 		}
+	}
+
+	void Rendu::Preparer(const Piece &piece, const Objets &objets) {
+		mLignes = 0;
+		if (!mOptim) return;
+		// La pièce ne bouge pas : ses coins sont calculés une seule fois.
+		const NkVector<Boite> &boites = piece.Boites();
+		if (mCoins.Size() != boites.Size() * 8) {
+			mCoins.Resize(boites.Size() * 8);
+			for (uint32 i = 0; i < boites.Size(); ++i) Coins(boites[i], &mCoins[i * 8]);
+		}
+		// Les meubles peuvent bouger : une fois par image.
+		uint32 total = 0;
+		for (uint32 i = 0; i < objets.Liste().Size(); ++i) total += uint32(objets.Liste()[i].sommets.Size());
+		if (mSommets.Size() != total) mSommets.Resize(total);
+		uint32 n = 0;
+		for (uint32 i = 0; i < objets.Liste().Size(); ++i) {
+			const Objet &o = objets.Liste()[i];
+			for (uint32 k = 0; k < o.sommets.Size(); ++k) mSommets[n++] = o.VersPiece(o.sommets[k]);
+		}
+	}
+
+	bool Rendu::Projeter(const NkMat4f &vp, const NkVec3f *sommets, uint32 nb, const Zone &zone) {
+		if (mProjetes.Size() < nb) mProjetes.Resize(nb);
+		uint32 communs = ~0u;
+		for (uint32 i = 0; i < nb; ++i) {
+			Projete &p = mProjetes[i];
+			p.clip = Transformer(vp, sommets[i]);
+			const NkVec4f &c = p.clip;
+			p.cotes = (c.x < -c.w ? 1u : 0u) | (c.x > c.w ? 2u : 0u) | (c.y < -c.w ? 4u : 0u) | (c.y > c.w ? 8u : 0u) |
+					  (c.w < kWMin ? 16u : 0u);
+			if (p.cotes == 0) p.ecran = Ecran(c, zone);
+			communs &= p.cotes;
+		}
+		return communs == 0;
+	}
+
+	void Rendu::AreteProjetee(nkentseu::renderer::NkRender2D *cible, uint32 a, uint32 b, const Zone &zone,
+							  const NkVec4f &couleur) {
+		const Projete &pa = mProjetes[a];
+		const Projete &pb = mProjetes[b];
+		if (pa.cotes & pb.cotes) return; // les deux bouts sortent du même côté
+		if ((pa.cotes | pb.cotes) == 0) {
+			cible->DrawLine(pa.ecran, pb.ecran, couleur, 1.5f);
+			++mLignes;
+			return;
+		}
+		Decouper(cible, pa.clip, pb.clip, zone, couleur);
 	}
 
 	void Rendu::DessinerOeil(nkentseu::renderer::NkRender2D *cible, const Piece &piece, const Oeil &oeil,
@@ -105,16 +178,13 @@ namespace fournil {
 		for (uint32 i = 0; i < boites.Size(); ++i) {
 			const Boite &bt = boites[i];
 			const NkVec4f couleur = Couleur(bt.role);
-			const NkVec3f &m = bt.min;
-			const NkVec3f &M = bt.max;
-			const NkVec3f c[8] = {
-				NkVec3f(m.x, m.y, m.z), NkVec3f(M.x, m.y, m.z), NkVec3f(M.x, m.y, M.z), NkVec3f(m.x, m.y, M.z),
-				NkVec3f(m.x, M.y, m.z), NkVec3f(M.x, M.y, m.z), NkVec3f(M.x, M.y, M.z), NkVec3f(m.x, M.y, M.z),
-			};
-			static const int kAretes[12][2] = {
-				{ 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 },
-				{ 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 },
-			};
+			if (mOptim) {
+				if (!Projeter(oeil.vueProjection, &mCoins[i * 8], 8, zone)) continue;
+				for (const auto &arete : kAretes) AreteProjetee(cible, uint32(arete[0]), uint32(arete[1]), zone, couleur);
+				continue;
+			}
+			NkVec3f c[8];
+			Coins(bt, c);
 			for (const auto &arete : kAretes) {
 				Arete(cible, oeil.vueProjection, c[arete[0]], c[arete[1]], zone, couleur);
 			}
@@ -130,11 +200,21 @@ namespace fournil {
 		const NkVec4f tenu{ 0.30f, 0.95f, 0.40f, 1.f };
 		const NkVec4f refuse{ 1.00f, 0.20f, 0.20f, 1.f };
 
+		uint32 premier = 0; // premier sommet du meuble dans mSommets
 		for (uint32 i = 0; i < objets.Liste().Size(); ++i) {
 			const Objet &o = objets.Liste()[i];
 			NkVec4f couleur = o.fixe ? fixe : mobile;
 			if (int32(i) == interaction.Vise()) couleur = vise;
 			if (int32(i) == interaction.Tenu()) couleur = interaction.PlaceLibre() ? tenu : refuse;
+			if (mOptim) {
+				const uint32 nb = uint32(o.sommets.Size());
+				if (Projeter(oeil.vueProjection, &mSommets[premier], nb, zone)) {
+					for (uint32 k = 0; k + 1 < o.aretes.Size(); k += 2)
+						AreteProjetee(cible, o.aretes[k], o.aretes[k + 1], zone, couleur);
+				}
+				premier += nb;
+				continue;
+			}
 			for (uint32 k = 0; k + 1 < o.aretes.Size(); k += 2) {
 				const NkVec3f a = o.VersPiece(o.sommets[o.aretes[k]]);
 				const NkVec3f b = o.VersPiece(o.sommets[o.aretes[k + 1]]);
