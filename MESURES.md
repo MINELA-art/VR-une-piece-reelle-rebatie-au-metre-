@@ -60,8 +60,15 @@ Build\Bin\Release-Windows\Piece\Piece.exe --images 1101 --vsync 0 --discret 1 --
 
 ## Optimisation avant / après (S4)
 
-| Date | Membre | Optimisation | Avant (ms) | Après (ms) | Méthode |
+Chaque sommet est projeté une fois par œil, au lieu d'une fois par arête, et ce qui sort du champ est écarté sans découpe (DECISIONS.md, S4). Stéréo, même programme, `--optim 0` puis `--optim 1`, même protocole S4, machine d'Ornela (i7-9750H / GTX 1650, OpenGL).
+
+| Date | Membre | Mesure | Avant (ms) | Après (ms) | Écart |
 |---|---|---|---|---|---|
+| 21/12/2026 | Ornela | dessin CPU, lignes | 0,1077 | 0,0480 | − 55 % |
+| 21/12/2026 | Ornela | dessin CPU, tout (lignes + panneau) | 0,1315 | 0,0722 | − 45 % |
+| 21/12/2026 | Ornela | total de l'image | 2,2043 | 2,2408 | pas de gain visible |
+
+240 lignes par image avant et après ; à une autre pose figée, les captures des deux versions sont identiques au pixel près. Le gain est réel sur le calcul, mais petit devant les 2 ms de présentation : la cadence ne change pas.
 
 ## Précision de la pièce (cotes réelles / cotes dans la scène)
 

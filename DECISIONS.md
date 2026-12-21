@@ -66,3 +66,11 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** le poste est validé seul quand la tête arrive à moins de 60 cm du bord du meuble (mesuré au sol), puis le panneau passe au poste suivant.
 - **Choix :** B.
 - **Raison :** la personne servie n'a jamais mis de casque : une touche de plus est une chose de plus à apprendre, et un oubli fausserait le trajet. 60 cm, c'est à peu près la longueur d'un bras : on est « au poste » quand on peut travailler dessus. Le fichier `data/fournee.txt` garde le format déjà décidé (`<poste> <durée>`), le poste étant le nom du meuble dans `data/arrangement.txt` : la personne servie change l'ordre des postes avec un simple éditeur de texte. Pendant la fournée, le trajet de la tête est enregistré au sol (la hauteur est ignorée : se pencher n'est pas marcher) et sa longueur brute s'affiche sur le panneau. Le lissage des petits mouvements de tête vient en S4, mesuré contre cette longueur brute.
+
+## S4 — 21 décembre 2026 : l'optimisation du dessin filaire
+
+- **Problème :** en stéréo, le dessin prend 0,1315 ms de calcul par image, dont 0,1077 ms (82 %) pour les lignes de la pièce et des meubles. Chaque arête transformait ses deux bouts : un coin de boîte était projeté trois fois par œil, et un sommet de meuble était en plus replacé dans la pièce à chaque arête.
+- **Option A :** projeter chaque sommet une seule fois par œil, noter de quels côtés du champ il sort, et écarter sans découpe les boîtes, meubles et arêtes entièrement dehors.
+- **Option B :** regrouper toutes les lignes en un seul envoi au moteur.
+- **Choix :** A.
+- **Raison :** passer d'une vue à deux n'ajoute que 27 lignes tracées (213 à 240) mais 0,044 ms de calcul sur les lignes (0,0640 à 0,1077) : le temps va surtout dans les transformations, pas dans l'envoi ; et NkRender2D regroupe déjà les lignes lui-même. Résultat : lignes 0,1077 → 0,0480 ms, dessin 0,1315 → 0,0722 ms (− 45 %), mêmes 240 lignes. Le total de l'image (environ 2,2 ms, surtout la présentation) ne bouge pas. L'ancien dessin reste accessible par `--optim 0` pour refaire la mesure (MESURES.md).
