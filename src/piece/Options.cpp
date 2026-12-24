@@ -49,6 +49,9 @@ namespace fournil {
 			else if (nom == "--pair") pair = valeur;
 			else if (nom == "--port" && nombre && n >= 1 && n <= 65534) port = uint32(n);
 			else if (nom == "--mesure") mesure = valeur;
+			else if (nom == "--trace" && valeur == "lisse") traceBrute = false;
+			else if (nom == "--trace" && valeur == "brut") traceBrute = true;
+			else if (nom == "--essai-trajet" && nombre && n <= 1) essaiTrajet = (n == 1);
 			else logger.Warnf("[options] ignoree : %s %s", nom.CStr(), valeur.CStr());
 		}
 	}

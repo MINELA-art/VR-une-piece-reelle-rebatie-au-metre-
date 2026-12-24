@@ -24,6 +24,10 @@ namespace fournil {
 		uint32 hauteur = 800;
 		bool discret = false; // --discret 0|1 : ne prend pas le clavier, reste au-dessus (mesures)
 
+		// Le trajet de la tête au sol (S4, William)
+		bool traceBrute = false;  // --trace lisse|brut : la ligne propre, ou un segment par image
+		bool essaiTrajet = false; // --essai-trajet 0|1 : un trajet fabriqué, de longueur connue
+
 		// Deux instances (PJ-4067) : --role guide|servie --pair 127.0.0.1 --port 47067
 		RoleReseau role = RoleReseau::AUCUN;
 		NkString pair = "127.0.0.1"; // adresse IPv4 de l'autre

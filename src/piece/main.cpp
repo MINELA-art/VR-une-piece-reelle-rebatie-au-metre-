@@ -12,6 +12,8 @@
 //   --optim 0|1   le dessin d'avant S4 ou le dessin optimisé ;
 //   --mesure FICHIER   y ajoute les temps d'image ; --fenetre 800x400 ;
 //   --discret 1   la fenêtre ne prend pas le clavier et reste visible ;
+//   --trace lisse|brut   le trajet au sol, propre ou point par point ;
+//   --essai-trajet 1   un trajet fabriqué, de longueur connue (mesures) ;
 //   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
@@ -27,6 +29,8 @@
 #include "NKRenderer/NkRenderer.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 
+#include "DessinTrajet.h"
+#include "EssaiTrajet.h"
 #include "Fournee.h"
 #include "Interaction.h"
 #include "Objets.h"
@@ -183,8 +187,9 @@ int nkmain(const NkEntryState &state) {
 	const bool seul = options.role == fournil::RoleReseau::AUCUN;
 	const NkString fichierMesure = (options.mesure.Empty() && seul) ? NkString("mesures/temps_image.txt") : options.mesure;
 	temps.Configurer(fichierMesure, !options.mesure.Empty(),
-					 NkString::Format("yeux %u, optim %u, vsync %u, fenetre %ux%u, %s", options.yeux, options.optim ? 1u : 0u,
-									  options.vsync ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api)));
+					 NkString::Format("yeux %u, optim %u, vsync %u, fenetre %ux%u, %s%s", options.yeux, options.optim ? 1u : 0u,
+									  options.vsync ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api),
+									  !options.essaiTrajet ? "" : (options.traceBrute ? ", essai trajet brut" : ", essai trajet lisse")));
 	fournil::Reseau reseau;
 	if (!seul && !reseau.Demarrer(options.role, options.pair, uint16(options.port))) {
 		logger.Warn("[reseau] le programme continue seul");
@@ -204,7 +209,12 @@ int nkmain(const NkEntryState &state) {
 			if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
 			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer);
 		}
-		if (rejouer && fourneeLue) {
+		if (rejouer && options.essaiTrajet) {
+			const float32 vraie = fournil::JouerEssai(trajet);
+			logger.Infof("[trajet] essai : %.2f m vrais, %.2f m bruts (%u points), %.2f m lisses (%u points)", vraie,
+						 trajet.LongueurBrute(), trajet.Nombre(), trajet.Longueur(), trajet.NombreGardes());
+		}
+		else if (rejouer && fourneeLue) {
 			fournee.Recommencer();
 			trajet.Demarrer();
 		}
@@ -222,11 +232,12 @@ int nkmain(const NkEntryState &state) {
 			trajet.Ajouter(tete.CentreTete(), horloge.Elapsed().ToSeconds());
 			if (fournee.MettreAJour(tete.CentreTete(), objets) && fournee.Finie()) {
 				trajet.Arreter();
-				logger.Infof("[trajet] fournee terminee : %.2f m bruts en %.1f s, %u points", trajet.LongueurBrute(),
-							 trajet.Duree(), trajet.Nombre());
+				logger.Infof("[trajet] fournee terminee en %.1f s : %.2f m lisses (%u points), %.2f m bruts (%u points)",
+							 trajet.Duree(), trajet.Longueur(), trajet.NombreGardes(), trajet.LongueurBrute(),
+							 trajet.Nombre());
 			}
 			panneau.DefinirFournee(fournee.Consigne(objets),
-								   NkString::Format("Distance parcourue : %.2f m", trajet.LongueurBrute()));
+								   NkString::Format("Distance parcourue : %.2f m", trajet.Longueur()));
 		}
 
 		if (tete.PoseValide()) {
@@ -251,6 +262,8 @@ int nkmain(const NkEntryState &state) {
 					for (uint32 v = 0; v < nbVues; ++v) rendu.DessinerOeil(r2d, piece, vues[v].oeil, vues[v].zone);
 					for (uint32 v = 0; v < nbVues; ++v)
 						rendu.DessinerObjets(r2d, objets, interaction, vues[v].oeil, vues[v].zone);
+					for (uint32 v = 0; v < nbVues; ++v)
+						fournil::DessinerTrajet(r2d, rendu, trajet, options.traceBrute, vues[v].oeil, vues[v].zone);
 					temps.FinEtape(fournil::Etape::LIGNES);
 					for (uint32 v = 0; v < nbVues; ++v)
 						panneau.Dessiner(r2d, texte, rendu, interaction, vues[v].oeil, vues[v].zone);

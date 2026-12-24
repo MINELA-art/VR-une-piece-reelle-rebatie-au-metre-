@@ -40,6 +40,8 @@ ou, depuis la racine du dépôt : `Build\Bin\Release-Windows\Piece\Piece.exe` (o
 | `--vsync 0` ou `1` | ne pas attendre l'écran, ou l'attendre (1, par défaut) |
 | `--optim 0` ou `1` | le dessin d'avant S4, ou le dessin optimisé (1, par défaut) |
 | `--mesure FICHIER` | ajouter les temps d'image à ce fichier |
+| `--trace lisse` ou `brut` | le trajet au sol : la ligne propre (par défaut), ou un segment par image |
+| `--essai-trajet 1` | un trajet fabriqué, de longueur connue, pour les mesures |
 | `--fenetre 800x400` | taille de la fenêtre |
 | `--discret 1` | fenêtre de mesure : ne prend pas le clavier et reste au-dessus |
 | `--role guide` ou `servie` | se connecter à une deuxième instance |
@@ -66,9 +68,10 @@ Le programme lit les cotes dans `data/piece.txt`, construit la pièce, vérifie 
 | `R` | tourner d'un quart de tour le meuble tenu |
 | `T` | se téléporter au point du sol visé (cercle bleu) |
 | `=` / `-` | écart interpupillaire +1 mm / -1 mm (50 à 80 mm) |
+| `N` | rejouer la fournée depuis le début |
 | Échap | quitter |
 
-Les meubles (four et pétrin fixes ; table, étagère et bac à farine déplaçables) sont lus dans `data/arrangement.txt` et `data/objets/*.obj`. Un panneau au mur du fond dit quoi faire et répète le dernier message ; le four ronfle, et on l'entend d'où il est (son placé NKAudio).
+Les meubles (four et pétrin fixes ; table, étagère et bac à farine déplaçables) sont lus dans `data/arrangement.txt` et `data/objets/*.obj`. Le trajet de la tête pendant la fournée se dessine au sol, en orange, et le panneau donne sa longueur. Un panneau au mur du fond dit quoi faire et répète le dernier message ; le four ronfle, et on l'entend d'où il est (son placé NKAudio).
 
 Le temps d'image est mesuré sur 1000 images et écrit dans `mesures/temps_image.txt`, ou à la suite du fichier donné par `--mesure`. Protocole et résultats : [MESURES.md](MESURES.md).
 
