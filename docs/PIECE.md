@@ -1,8 +1,7 @@
 # La pièce : le fournil de la boulangerie
 
 ## La personne servie
-
-À compléter : Le gérant de la boulangerie Merlo de Mbouda. La copie du fournil lui sert à essayer un réaménagement : rejouer une fournée poste par poste, mesurer la distance que son équipe parcourt entre le pétrin, la table et le four, puis déplacer tables et étagères pour la réduire.
+Le gérant de la boulangerie Merlo de Mbouda. La copie du fournil lui sert à essayer un réaménagement : rejouer une fournée poste par poste, mesurer la distance que son équipe parcourt entre le pétrin, la table et le four, puis déplacer tables et étagères pour la réduire.
 
 ## Le plan coté
 
@@ -17,7 +16,7 @@ Mesures prises au mètre ruban par l'équipe. Plan dessiné à l'échelle 1:25 :
 | hauteur de la porte | 250 |
 | hauteur des deux fenêtres (murs gauche et droit) | 150 |
 | hauteur du bas des fenêtres (allège) | 100 |
-| largeur des fenêtres | 200 (estimée) |
+| largeur des fenêtres | 200  |
 | pétrin : longueur × largeur | 110 × 70 |
 | four : longueur × largeur | 180 × 120 |
 | étagères : longueur × profondeur | 150 × 50 |
