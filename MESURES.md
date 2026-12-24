@@ -32,8 +32,19 @@ Hauteur des lettres du panneau à l'écran (œil gauche, fenêtre 1600 × 800, m
 
 ## Prédiction de pose : active / inactive
 
+Mesuré par le programme (`src/piece/Tete.cpp`, option `--prediction 0|1`). À chaque image, la pose qui sert à dessiner est comparée à la pose que le simulateur NKXR donne pour l'instant où cette image s'affiche : centre de la tête (mm) et direction du regard (degrés). Avec la prédiction, la pose est demandée pour cet instant ; sans, pour l'instant d'affichage de l'image d'avant. Le résultat est écrit dans `logs/app.log` (ligne `[tete] ecart de pose`) ; l'écart moyen porte sur les images où il n'est pas nul.
+
+- **Effet :** tête tournée à la main avec la souris pendant 1200 images, synchronisation verticale active ; le mouvement n'est donc pas le même d'un lancement à l'autre. L'angle est calculé (acos) sur des vecteurs en simple précision : deux regards identiques donnent jusqu'à environ 0,04° de bruit, et un écart plus petit ne veut rien dire.
+- **Coût :** protocole S4 (tête figée par `NK_XR_SIM_POSE`, OpenGL, synchronisation coupée, médiane de 1000 images après 100 de chauffe, 3 lancements par cas en alternance, médiane des 3). Les lancements sont dans `mesures/s2_23P100_prediction1.txt` et `mesures/s2_23P100_prediction0.txt`. Dans les deux cas, l'étape « tête » comprend aussi la pose demandée en plus pour la mesure de l'écart.
+
 | Date | Membre | Machine | Prédiction | Méthode | Résultat |
 |---|---|---|---|---|---|
+| 24/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX) | inactive | effet : tête tournée à la souris, 1200 images (tête en mouvement sur 957) | regard : 2,282° de retard en moyenne, 12,423° au plus ; position : 0,00 mm (la souris tourne la tête sans la déplacer) |
+| 24/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX) | active | effet : même méthode (tête en mouvement sur 639) | regard : 0,018° en moyenne, 0,047° au plus, soit le bruit du calcul : aucun écart mesurable ; position : 0,00 mm |
+| 24/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), OpenGL | active | coût : tête figée, protocole S4 | total 8,0870 ms (3 lancements : 8,08 à 8,35) ; dessin CPU 0,7686 ms ; tête 0,1390 ms ; 240 lignes |
+| 24/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), OpenGL | inactive | coût : idem | total 8,0237 ms (3 lancements : 7,60 à 8,48) ; dessin CPU 0,7668 ms ; tête 0,1396 ms ; 240 lignes |
+
+**Lecture.** Sans prédiction, l'image montre la pièce là où la tête regardait une image plus tôt : 2,3° de retard en moyenne, plus de 12° quand la tête tourne vite. Avec la prédiction, ce retard disparaît. La prédiction ne coûte rien de visible : l'écart entre les deux cas (0,06 ms sur le total) est plus petit que la variation d'un lancement à l'autre.
 
 ## Coût de la stéréo (S4)
 

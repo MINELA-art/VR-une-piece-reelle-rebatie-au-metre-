@@ -143,6 +143,8 @@ int nkmain(const NkEntryState &state) {
 	const NkVec3f depart(c.solLongueur * 0.5f, 1.70f,
 						 options.role == fournil::RoleReseau::SERVIE ? -0.60f : -c.solLargeur * 0.5f);
 	fournil::Tete tete;
+	tete.ReglerPrediction(options.prediction);
+	logger.Infof("[tete] prediction de pose %s", options.prediction ? "active" : "inactive");
 	if (!tete.Creer(&fenetre, c.ipdMm, depart)) {
 		return 3;
 	}
@@ -187,8 +189,8 @@ int nkmain(const NkEntryState &state) {
 	const bool seul = options.role == fournil::RoleReseau::AUCUN;
 	const NkString fichierMesure = (options.mesure.Empty() && seul) ? NkString("mesures/temps_image.txt") : options.mesure;
 	temps.Configurer(fichierMesure, !options.mesure.Empty(),
-					 NkString::Format("yeux %u, optim %u, vsync %u, fenetre %ux%u, %s%s", options.yeux, options.optim ? 1u : 0u,
-									  options.vsync ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api),
+					 NkString::Format("yeux %u, optim %u, vsync %u, prediction %u, fenetre %ux%u, %s%s", options.yeux, options.optim ? 1u : 0u,
+									  options.vsync ? 1u : 0u, options.prediction ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api),
 									  !options.essaiTrajet ? "" : (options.traceBrute ? ", essai trajet brut" : ", essai trajet lisse")));
 	fournil::Reseau reseau;
 	if (!seul && !reseau.Demarrer(options.role, options.pair, uint16(options.port))) {

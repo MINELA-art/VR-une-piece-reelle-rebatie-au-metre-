@@ -34,6 +34,14 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Choix :** B.
 - **Raison :** la souris tourne déjà la tête dans le simulateur ; un seul rayon sert à la fois à saisir et à se téléporter, et un réticule au centre de chaque œil montre ce qui est visé. Les règles du sujet sont tenues : le four et le pétrin sont fixes (le refus est écrit, et le panneau le dira en S3) ; un meuble ne se pose pas sur un autre ni hors de la pièce. Les meubles sont des fichiers `.obj` (fil de fer) listés dans `data/arrangement.txt`, que la personne servie peut modifier.
 
+## S2 — rattrapé le 24 décembre 2026 : garder la prédiction de pose active (William)
+
+- **Problème :** l'image est calculée avant d'être affichée. Si la tête tourne entre les deux, l'image montre la pièce là où la tête regardait avant.
+- **Option A :** dessiner avec la pose de l'image d'avant (`--prediction 0`), sans rien anticiper.
+- **Option B :** demander au simulateur la pose pour l'instant où l'image s'affichera (`--prediction 1`, par défaut).
+- **Choix :** B.
+- **Raison :** tête tournée à la souris sur le Dell de William, l'image sans prédiction a 2,28° de retard sur le regard en moyenne, et jusqu'à 12,4° quand la tête tourne vite. Avec la prédiction, il ne reste aucun écart mesurable (0,02°, le bruit du calcul). Elle ne coûte rien de visible : 8,09 ms par image avec, 8,02 ms sans, un écart plus petit que la variation entre lancements (MESURES.md). Limite : dans le simulateur, la pose prédite est exacte par construction ; avec un vrai casque, la prédiction se trompe un peu, et cette erreur n'est pas mesurée ici.
+
 ## S3 — 16 décembre 2026 : passer au kit R3D 1.1.0
 
 - **Problème :** le programme ne se lançait pas (Jenga 2.8.0 trop ancien, fenêtre noire du kit 1.0.0), et le kit R3D 1.1.0 remplace les kits séparés ; NKCanvas, utilisé en S1 pour le dessin filaire, n'est pas dans R3D.

@@ -50,6 +50,11 @@ namespace fournil {
 			bool MettreAJour();
 
 			void ReglerIpd(float32 ipdMm);
+
+			// Prediction de pose (S2, William) : vrai = la pose predite pour
+			// l'instant ou l'image s'affichera ; faux = la pose de l'image d'avant.
+			void ReglerPrediction(bool active) { mPrediction = active; }
+			bool Prediction() const noexcept { return mPrediction; }
 			void ChangerIpd(float32 deltaMm) { ReglerIpd(mIpdMm + deltaMm); }
 			float32 IpdMm() const noexcept { return mIpdMm; }
 
@@ -92,6 +97,17 @@ namespace fournil {
 			bool mPoseValide = false;
 			bool mPoseNotee = false; // dernier état écrit dans le journal
 			bool mFin = false;
+			bool mPrediction = true;
+			bool mTempsAvantConnu = false;
+			// Mesure S2 (William) : ecart entre la pose utilisee et la pose a l'instant d'affichage
+			uint32 mEcartImages = 0;   // images mesurees
+			uint32 mTeteBouge = 0;     // images ou la tete a bouge depuis l'image d'avant
+			uint32 mEcartNonNul = 0;   // images ou l'ecart n'est pas nul
+			double mEcartMm = 0.0, mEcartDeg = 0.0, mEcartMmMax = 0.0, mEcartDegMax = 0.0;
+			bool mPoseAvantConnue = false;
+			NkVec3f mCentreAvant{ 0.f, 0.f, 0.f };
+			NkVec3f mRegardAvant{ 0.f, 0.f, -1.f };
+			decltype(nkentseu::xr::NkXrFrameState::predictedDisplayTime) mTempsAvant{}; // instant d'affichage de l'image d'avant
 			NkVec3f mCentre{ 0.f, 0.f, 0.f };
 			Oeil mYeux[nkentseu::xr::NK_XR_EYE_COUNT];
 	};

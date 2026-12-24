@@ -1,0 +1,22 @@
+Temps d'image, 24/12/2026 11:49 - yeux 2, optim 1, vsync 1, prediction 0, fenetre 1598x792, Vulkan
+images mesurees : 1000 (apres 100 images de chauffe ; 0 ecartee(s), sans pose de la tete)
+total (ms) : mediane 12.7039, moyenne 12.5382, min 4.8361, max 36.8950
+dessin CPU (ms) : mediane 0.5560, moyenne 0.6213, min 0.2599, max 5.2774
+  tete, attente NKXR comprise (ms) : mediane 0.1288, moyenne 0.1844, min 0.0838, max 16.5038
+  debut d'image, BeginFrame (ms) : mediane 0.3768, moyenne 0.4607, min 0.2425, max 3.5018
+  dessin CPU, lignes (ms) : mediane 0.4637, moyenne 0.5201, min 0.2224, max 5.1840
+  dessin CPU, panneau (ms) : mediane 0.0803, moyenne 0.1011, min 0.0145, max 2.1355
+  presentation, Present + EndFrame (ms) : mediane 11.3414, moyenne 11.2687, min 4.0259, max 35.9897
+lignes dessinees par image : mediane 139.0000, moyenne 139.6880, min 43.0000, max 288.0000
+
+Temps d'image, 24/12/2026 11:51 - yeux 2, optim 1, vsync 1, prediction 1, fenetre 1598x792, Vulkan
+images mesurees : 1000 (apres 100 images de chauffe ; 0 ecartee(s), sans pose de la tete)
+total (ms) : mediane 13.9707, moyenne 13.5834, min 4.8632, max 45.2252
+dessin CPU (ms) : mediane 0.5186, moyenne 0.6337, min 0.2411, max 28.2812
+  tete, attente NKXR comprise (ms) : mediane 0.1247, moyenne 0.1680, min 0.0841, max 2.2443
+  debut d'image, BeginFrame (ms) : mediane 0.3768, moyenne 0.4815, min 0.2510, max 4.2563
+  dessin CPU, lignes (ms) : mediane 0.4383, moyenne 0.5329, min 0.2164, max 28.2031
+  dessin CPU, panneau (ms) : mediane 0.0699, moyenne 0.1008, min 0.0120, max 5.0576
+  presentation, Present + EndFrame (ms) : mediane 12.5709, moyenne 12.2972, min 3.9775, max 44.0446
+lignes dessinees par image : mediane 122.0000, moyenne 112.8120, min 32.0000, max 162.0000
+

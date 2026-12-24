@@ -39,6 +39,7 @@ ou, depuis la racine du dépôt : `Build\Bin\Release-Windows\Piece\Piece.exe` (o
 | `--yeux 1` ou `2` | une seule vue depuis le centre de la tête, ou la stéréo (2, par défaut) |
 | `--vsync 0` ou `1` | ne pas attendre l'écran, ou l'attendre (1, par défaut) |
 | `--optim 0` ou `1` | le dessin d'avant S4, ou le dessin optimisé (1, par défaut) |
+| `--prediction 0` ou `1` | la pose de l'image d'avant, ou la pose prédite pour l'instant d'affichage (1, par défaut) |
 | `--mesure FICHIER` | ajouter les temps d'image à ce fichier |
 | `--trace lisse` ou `brut` | le trajet au sol : la ligne propre (par défaut), ou un segment par image |
 | `--essai-trajet 1` | un trajet fabriqué, de longueur connue, pour les mesures |

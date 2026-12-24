@@ -5,6 +5,8 @@
 
 #include "NKLogger/NkLog.h"
 
+#include <cmath>
+
 namespace fournil {
 
 	using namespace nkentseu::xr;
@@ -60,6 +62,14 @@ namespace fournil {
 	}
 
 	void Tete::Detruire() {
+		if (mEcartImages > 0) {
+			const double n = mEcartNonNul > 0 ? double(mEcartNonNul) : 1.0;
+			logger.Infof("[tete] ecart de pose, prediction %s : %u images, tete en mouvement sur %u, ecart non nul sur %u ; "
+						 "ecart moyen (images non nulles) %.2f mm et %.3f deg, max %.2f mm et %.3f deg",
+						 mPrediction ? "active" : "inactive", mEcartImages, mTeteBouge, mEcartNonNul, mEcartMm / n,
+						 mEcartDeg / n, mEcartMmMax, mEcartDegMax);
+			mEcartImages = 0;
+		}
 		if (mSession) {
 			NkXrSession::Destroy(mSession);
 		}
@@ -133,9 +143,44 @@ namespace fournil {
 		mPoseValide = false;
 		NkXrView vues[NK_XR_EYE_COUNT];
 		const NkXrSpace stage(NkXrSpaceType::NK_XR_SPACE_STAGE);
-		if (image.shouldRender && mSession->LocateViews(stage, image.predictedDisplayTime, vues)) {
+		// S2 (William) : avec la prediction, la pose pour l'instant ou cette image
+		// s'affichera ; sans, la pose de l'image d'avant (rien n'est anticipe).
+		const auto tempsPose = (mPrediction || !mTempsAvantConnu) ? image.predictedDisplayTime : mTempsAvant;
+		mTempsAvant = image.predictedDisplayTime;
+		mTempsAvantConnu = true;
+		if (image.shouldRender && mSession->LocateViews(stage, tempsPose, vues)) {
 			CalculerYeux(vues);
 			mPoseValide = true;
+		}
+		// Mesure S2 (William) : la pose a l'instant ou l'image s'affiche, comparee
+		// a la pose utilisee (centre de la tete en mm, direction du regard en degres).
+		NkXrView vraies[NK_XR_EYE_COUNT];
+		if (mPoseValide && mSession->LocateViews(stage, image.predictedDisplayTime, vraies)) {
+			const NkVec3f a = (vues[0].position + vues[1].position) * 0.5f;
+			const NkVec3f b = (vraies[0].position + vraies[1].position) * 0.5f;
+			const NkVec3f ra = NkXrForward(vues[0].orientation);
+			const NkVec3f rb = NkXrForward(vraies[0].orientation);
+			const double mm = 1000.0 * std::sqrt(double(a.x - b.x) * (a.x - b.x) + double(a.y - b.y) * (a.y - b.y) +
+													  double(a.z - b.z) * (a.z - b.z));
+			double c = double(ra.x) * rb.x + double(ra.y) * rb.y + double(ra.z) * rb.z;
+			c = c > 1.0 ? 1.0 : (c < -1.0 ? -1.0 : c);
+			const double deg = std::acos(c) * 57.29577951308232;
+			++mEcartImages;
+			if (mm > 0.01 || deg > 0.001) {
+				++mEcartNonNul;
+				mEcartMm += mm;
+				mEcartDeg += deg;
+				if (mm > mEcartMmMax) mEcartMmMax = mm;
+				if (deg > mEcartDegMax) mEcartDegMax = deg;
+			}
+			if (mPoseAvantConnue) {
+				const double d = double(rb.x) * mRegardAvant.x + double(rb.y) * mRegardAvant.y + double(rb.z) * mRegardAvant.z;
+				const double dx = b.x - mCentreAvant.x, dy = b.y - mCentreAvant.y, dz = b.z - mCentreAvant.z;
+				if (d < 0.999999 || dx * dx + dy * dy + dz * dz > 1e-10) ++mTeteBouge;
+			}
+			mCentreAvant = b;
+			mRegardAvant = rb;
+			mPoseAvantConnue = true;
 		}
 		if (mPoseValide != mPoseNotee) {
 			mPoseNotee = mPoseValide;
