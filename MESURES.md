@@ -7,7 +7,7 @@ Chaque chiffre avec sa machine, sa méthode et sa date. Aucune mesure inventée 
 | Membre | Machine | CPU | GPU | RAM | OS | Pilote |
 |---|---|---|---|---|---|---|
 | Ornela | ordinateur portable | Intel Core i7-9750H 2,60 GHz | NVIDIA GeForce GTX 1650 (+ Intel UHD 630) | 16 Go | Windows 11 Pro | NVIDIA 30.0.14.7212 |
-| William | | | | | | |
+| William | Dell Latitude 5580 | Intel Core i7-7820HQ 2,90 GHz | NVIDIA GeForce 940MX | 16 Go | Windows 10 Pro 10.0.19045 | |
 
 ## Temps d'image (semaine 1)
 
@@ -69,6 +69,28 @@ Chaque sommet est projeté une fois par œil, au lieu d'une fois par arête, et 
 | 21/12/2026 | Ornela | total de l'image | 2,2043 | 2,2408 | pas de gain visible |
 
 240 lignes par image avant et après ; à une autre pose figée, les captures des deux versions sont identiques au pixel près. Le gain est réel sur le calcul, mais petit devant les 2 ms de présentation : la cadence ne change pas.
+
+## S4 sur la machine de William
+
+Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), OpenGL, construction Release, même protocole S4 que ci-dessus : tête figée, synchronisation verticale coupée, 3 lancements par configuration, en alternance ; le chiffre retenu est la médiane des 3. Les lancements sont dans les fichiers `mesures/s4_23P100_*.txt`.
+
+### Coût de la stéréo
+
+| Date | Membre | Mesure | Mono (ms) | Stéréo (ms) | Méthode |
+|---|---|---|---|---|---|
+|  24/12/2026 | William | dessin CPU |0,8221  |  1,3487 (× 1,64)| `--yeux 1` puis `2`, `--optim 0` |
+| 24/12/2026 | William | total | 8,2797 | 8,0685 | idem |
+
+### Le trajet au sol, avant / après
+
+Le même trajet fabriqué (`--essai-trajet 1`), en stéréo : avant, un segment par image enregistrée (`--trace brut`) ; après, la ligne des points gardés (`--trace lisse`).
+
+| Date | Membre | Mesure | Avant : brut | Après : lissé |
+|---|---|---|---|---|
+| 24/12/2026 | William | dessin CPU, lignes (ms) | 6,3148 | 0,8195 |
+| 24/12/2026 | William | total de l'image (ms) | 12,7218 | 7,9179 |
+| 24/12/2026 | William | lignes dessinées par image | 3249 |  373 |
+|  24/12/2026| William | longueur du trajet (m), pour 14,46 m vrais | 19,18 | 14,39 |
 
 ## Précision de la pièce (cotes réelles / cotes dans la scène)
 

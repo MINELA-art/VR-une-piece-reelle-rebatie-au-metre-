@@ -1,0 +1,33 @@
+Temps d'image, 24/12/2026 09:40 - yeux 2, optim 1, vsync 0, fenetre 1598x792, OpenGL, essai trajet brut
+images mesurees : 1000 (apres 100 images de chauffe ; 0 ecartee(s), sans pose de la tete)
+total (ms) : mediane 16.4993, moyenne 17.9345, min 11.4641, max 48.5421
+dessin CPU (ms) : mediane 9.1182, moyenne 9.7115, min 5.9635, max 38.9548
+  tete, attente NKXR comprise (ms) : mediane 0.1291, moyenne 0.1646, min 0.0688, max 3.5583
+  debut d'image, BeginFrame (ms) : mediane 0.1349, moyenne 0.2277, min 0.0654, max 9.1034
+  dessin CPU, lignes (ms) : mediane 8.8468, moyenne 9.4310, min 5.7929, max 38.6690
+  dessin CPU, panneau (ms) : mediane 0.2483, moyenne 0.2805, min 0.1539, max 3.0800
+  presentation, Present + EndFrame (ms) : mediane 7.0177, moyenne 7.8283, min 4.2722, max 29.8823
+lignes dessinees par image : mediane 3249.0000, moyenne 3249.0000, min 3249.0000, max 3249.0000
+
+Temps d'image, 24/12/2026 09:41 - yeux 2, optim 1, vsync 0, fenetre 1598x792, OpenGL, essai trajet brut
+images mesurees : 1000 (apres 100 images de chauffe ; 0 ecartee(s), sans pose de la tete)
+total (ms) : mediane 12.7218, moyenne 12.9853, min 5.1978, max 24.5909
+dessin CPU (ms) : mediane 6.5287, moyenne 6.7971, min 2.9730, max 15.5136
+  tete, attente NKXR comprise (ms) : mediane 0.1079, moyenne 0.1244, min 0.0215, max 1.9592
+  debut d'image, BeginFrame (ms) : mediane 0.1102, moyenne 0.1572, min 0.0164, max 2.6400
+  dessin CPU, lignes (ms) : mediane 6.3148, moyenne 6.5976, min 2.9210, max 15.2942
+  dessin CPU, panneau (ms) : mediane 0.1763, moyenne 0.1995, min 0.0430, max 1.7223
+  presentation, Present + EndFrame (ms) : mediane 5.5897, moyenne 5.9048, min 2.0532, max 14.9460
+lignes dessinees par image : mediane 3249.0000, moyenne 3249.0000, min 3249.0000, max 3249.0000
+
+Temps d'image, 24/12/2026 09:42 - yeux 2, optim 1, vsync 0, fenetre 1598x792, OpenGL, essai trajet brut
+images mesurees : 1000 (apres 100 images de chauffe ; 0 ecartee(s), sans pose de la tete)
+total (ms) : mediane 11.9584, moyenne 12.3942, min 5.6179, max 26.0880
+dessin CPU (ms) : mediane 6.0524, moyenne 6.3213, min 3.0893, max 15.1196
+  tete, attente NKXR comprise (ms) : mediane 0.1049, moyenne 0.1302, min 0.0206, max 2.6763
+  debut d'image, BeginFrame (ms) : mediane 0.1021, moyenne 0.1512, min 0.0198, max 3.1052
+  dessin CPU, lignes (ms) : mediane 5.8823, moyenne 6.1330, min 2.9184, max 14.8266
+  dessin CPU, panneau (ms) : mediane 0.1711, moyenne 0.1883, min 0.0431, max 1.4156
+  presentation, Present + EndFrame (ms) : mediane 5.5056, moyenne 5.7896, min 1.8890, max 14.3525
+lignes dessinees par image : mediane 3249.0000, moyenne 3249.0000, min 3249.0000, max 3249.0000
+
