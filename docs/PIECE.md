@@ -2,7 +2,7 @@
 
 ## La personne servie
 
-À compléter : la personne qui dirige la boulangerie (nom avec son accord, ou rôle). La copie du fournil lui sert à essayer un réaménagement : rejouer une fournée poste par poste, mesurer la distance que son équipe parcourt entre le pétrin, la table et le four, puis déplacer tables et étagères pour la réduire.
+À compléter : Le gérant de la boulangerie Merlo de Mbouda. La copie du fournil lui sert à essayer un réaménagement : rejouer une fournée poste par poste, mesurer la distance que son équipe parcourt entre le pétrin, la table et le four, puis déplacer tables et étagères pour la réduire.
 
 ## Le plan coté
 
