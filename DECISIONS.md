@@ -90,3 +90,11 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** du kit NKNetwork 1.0.0, ne lier que la bibliothèque NKNetwork, avec les bases de R3D 1.1.0.
 - **Choix :** B.
 - **Raison :** le kit était déjà sur la machine (empreinte SHA-256 conforme à celle de la release), l'édition des liens passe et les deux instances échangent leurs poses. Limite : la bibliothèque date d'une livraison plus ancienne que ses bases ; si un comportement étrange apparaît, passer à l'option A.
+
+## S4 — 24 décembre 2026 : un trajet de la tête propre, et dessiné au sol (William)
+
+- **Problème :** la longueur brute additionne tous les petits balancements de la tête. Sur un trajet fabriqué de 14,46 m (option `--essai-trajet 1`, 7 arrêts, balancements de 3 cm au plus par axe), elle donne 19,18 m, soit 33 % de trop. Et dessiner ce trajet brut, c'est un segment par image enregistrée : plus de 3000 par œil.
+- **Option A :** lisser seulement (une moyenne glissante). Simple, mais une tête immobile qui se balance continue d'ajouter de la distance, et il reste autant de segments à dessiner.
+- **Option B :** lisser, puis ne garder un point que tous les 10 cm, et garder une fois l'endroit de chaque arrêt.
+- **Choix :** B.
+- **Raison :** le même trajet donne 14,39 m (0,07 m de moins que le vrai) avec 139 points au lieu de 3185. Se balancer sur place n'ajoute presque rien, car 10 cm est plus grand que les balancements lissés. L'arrêt gardé est nécessaire : sans lui, il manquait jusqu'à 10 cm à l'aller et autant au retour, à chaque poste. Le lissage est court (0,15 s), car un lissage plus long coupe les virages. Une téléportation (plus de 50 cm en une image) n'est pas lissée. Le trajet d'essai est une formule, pas une vraie personne : la mesure sur une vraie marche reste à faire avec la personne servie. L'ancien dessin reste accessible par `--trace brut`, pour la mesure avant / après (MESURES.md).
