@@ -55,6 +55,9 @@ Mesuré le 21/12/2026 sur la machine d'Ornela, lancé avec l'outil d'IA. « Dess
 | 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | dessin CPU | 0,0772 | 0,1315 (× 1,70) | protocole S4 ci-dessous, `--optim 0` |
 | 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | total | 2,2159 | 2,2043 | idem |
 | 21/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL | lignes dessinées par image | 213 | 240 | idem |
+| 26/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL, sur batterie | dessin CPU | 0,1089 | 0,1826 (× 1,68) | même protocole, commit 3970585 (code du binôme récupéré), `--optim 0` |
+| 26/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL, sur batterie | total | 1,9151 | 1,8197 | idem |
+| 26/12/2026 | Ornela | i7-9750H / GTX 1650, OpenGL, sur batterie | lignes dessinées par image | 213 | 240 | idem |
 
 **Protocole S4.** Construction Release, synchronisation verticale coupée, fenêtre 1600 × 800 demandée (1598 × 792 obtenue), tête figée près de la porte, face au fond. Chaque lancement donne la médiane de 1000 images après 100 de chauffe ; 3 lancements par configuration, en alternance ; le chiffre retenu est la médiane des 3. Les 3 lancements sont dans `mesures/stereo_mono.txt`, `mesures/stereo_stereo.txt` et `mesures/optim_apres.txt`. Pour refaire une mesure (PowerShell) :
 
@@ -78,8 +81,17 @@ Chaque sommet est projeté une fois par œil, au lieu d'une fois par arête, et 
 | 21/12/2026 | Ornela | dessin CPU, lignes | 0,1077 | 0,0480 | − 55 % |
 | 21/12/2026 | Ornela | dessin CPU, tout (lignes + panneau) | 0,1315 | 0,0722 | − 45 % |
 | 21/12/2026 | Ornela | total de l'image | 2,2043 | 2,2408 | pas de gain visible |
+| 26/12/2026 | Ornela | dessin CPU, lignes | 0,1467 | 0,0696 | − 53 % |
+| 26/12/2026 | Ornela | dessin CPU, tout (lignes + panneau) | 0,1826 | 0,1068 | − 42 % |
+| 26/12/2026 | Ornela | total de l'image | 1,8197 | 1,8467 | pas de gain visible |
 
 240 lignes par image avant et après ; à une autre pose figée, les captures des deux versions sont identiques au pixel près. Le gain est réel sur le calcul, mais petit devant les 2 ms de présentation : la cadence ne change pas.
+
+**26/12/2026 : les mêmes mesures refaites avec le code du binôme** (commit 3970585 : trajet lissé et dessiné au sol, option `--prediction`). Les lancements sont dans `mesures/s4_2612_mono.txt`, `s4_2612_stereo.txt` et `s4_2612_apres.txt`.
+
+Le calcul du dessin est environ 40 % plus lent que le 21/12, dans les trois configurations. Les rapports, eux, restent les mêmes : la stéréo coûte × 1,68 (contre × 1,70), et l'optimisation enlève 42 % (contre 45 %).
+
+Ce n'est pas le code qui ralentit. Le même jour, l'exécutable du 21/12 et celui du 26/12, lancés en alternance dans la même configuration (stéréo, `--optim 0`), donnent 0,1865 et 0,1873 ms (`mesures/s4_2612_temoin.txt`). C'est l'état de la machine qui a changé : le PC était sur batterie le 26/12, et sur secteur le 21/12. Avec la tête figée, le trajet au sol n'ajoute aucune ligne (240 avant comme après).
 
 ## S4 sur la machine de William
 
