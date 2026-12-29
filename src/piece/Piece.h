@@ -37,6 +37,11 @@ namespace fournil {
 		float32 fenetreAllege = 0.f;
 		float32 fenetreDepuisMurPorte = -1.f;
 
+		// Le carrelage des murs (S5) ; 0 = pas de carrelage.
+		float32 carreauLargeur = 0.f;
+		float32 carreauHauteur = 0.f;
+		float32 carrelageHauteur = 0.f;
+
 		float32 ipdMm = 63.f;
 	};
 

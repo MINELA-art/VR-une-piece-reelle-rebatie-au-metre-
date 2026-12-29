@@ -5,6 +5,7 @@
 // Touches : souris = tourner la tête (simulateur NKXR) ;
 //   E = saisir / poser le meuble visé, R = tourner le meuble tenu,
 //   T = se téléporter au point du sol visé ; N = rejouer la fournée ;
+//   G = garder la pièce, L = recharger la pièce gardée, O = l'arrangement d'origine ;
 //   '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 //
 // Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
@@ -14,7 +15,10 @@
 //   --discret 1   la fenêtre ne prend pas le clavier et reste visible ;
 //   --trace lisse|brut   le trajet au sol, propre ou point par point ;
 //   --essai-trajet 1   un trajet fabriqué, de longueur connue (mesures) ;
-//   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau.
+//   --plein 0|1   le fil de fer d'avant S5, ou murs et meubles pleins ;
+//   --garde FICHIER, --arrangement garde|origine, --essai-garde 1   la pièce gardée ;
+//   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau ;
+//   --mesure-latence FICHIER   y ajoute l'aller-retour mesuré.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
 #include "NKWindow/NKMain.h"
@@ -39,6 +43,7 @@
 #include "Piece.h"
 #include "Rendu.h"
 #include "Reseau.h"
+#include "Sauvegarde.h"
 #include "SonPlace.h"
 #include "TempsImage.h"
 #include "Tete.h"
@@ -59,12 +64,22 @@ namespace {
 		fournil::Zone zone;
 	};
 
-	// Une touche : E / R / T deviennent des commandes, '=' / '-' règlent
+	// Ce qui est demandé à la pièce gardée, pour cette image.
+	struct DemandesGarde {
+		bool garder = false;
+		bool recharger = false;
+		bool origine = false;
+	};
+
+	// Une touche : G / L / O gardent et rechargent la pièce, E / R / T deviennent des commandes, '=' / '-' règlent
 	// l'IPD, Échap demande l'arrêt.
 	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, fournil::Commandes &commandes, bool &tourne,
-				bool &rejouer) {
+				bool &rejouer, DemandesGarde &garde) {
 		switch (evenement.GetKey()) {
 			case NkKey::NK_N: rejouer = true; break;
+			case NkKey::NK_G: garde.garder = true; break;
+			case NkKey::NK_L: garde.recharger = true; break;
+			case NkKey::NK_O: garde.origine = true; break;
 			case NkKey::NK_E: commandes.saisir = true; break;
 			case NkKey::NK_R: commandes.tourner = true; break;
 			case NkKey::NK_T: commandes.teleporter = true; break;
@@ -97,6 +112,19 @@ int nkmain(const NkEntryState &state) {
 	}
 	fournil::Interaction interaction;
 
+	// La pièce gardée : au lancement, elle revient telle qu'on l'a laissée.
+	fournil::Sauvegarde sauvegarde;
+	NkString fichierGarde = options.garde;
+	// L'essai ne doit pas écraser la pièce gardée par la personne servie.
+	if (options.essaiGarde && fichierGarde.Empty()) fichierGarde = "logs/essai_arrangement.txt";
+	sauvegarde.Preparer(objets, fichierGarde);
+	NkString messageGarde;
+	if (options.essaiGarde) (void)sauvegarde.Essayer(objets, piece.LesCotes());
+	else if (!options.origine && sauvegarde.Existe()) {
+		(void)sauvegarde.Recharger(objets, piece.LesCotes(), messageGarde);
+		interaction.Annoncer(messageGarde.CStr());
+	}
+
 	// La fournée (data/fournee.txt) et le trajet de la tête pendant la fournée.
 	fournil::Fournee fournee;
 	const bool fourneeLue = fournee.Charger("data/fournee.txt", objets);
@@ -117,7 +145,7 @@ int nkmain(const NkEntryState &state) {
 	son.Demarrer(sourceFour);
 
 	NkWindowConfig cfg;
-	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | Echap : quitter";
+	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | G : garder | L : relire | Echap : quitter";
 	cfg.width = options.largeur;
 	cfg.height = options.hauteur;
 	cfg.centered = true;
@@ -184,15 +212,17 @@ int nkmain(const NkEntryState &state) {
 
 	fournil::Rendu rendu;
 	rendu.Optimiser(options.optim);
+	rendu.Remplir(options.plein);
 	fournil::TempsImage temps;
 	// À deux instances, le fichier par défaut n'est pas écrit (chacune effacerait l'autre).
 	const bool seul = options.role == fournil::RoleReseau::AUCUN;
 	const NkString fichierMesure = (options.mesure.Empty() && seul) ? NkString("mesures/temps_image.txt") : options.mesure;
 	temps.Configurer(fichierMesure, !options.mesure.Empty(),
-					 NkString::Format("yeux %u, optim %u, vsync %u, prediction %u, fenetre %ux%u, %s%s", options.yeux, options.optim ? 1u : 0u,
+					 NkString::Format("yeux %u, optim %u, plein %u, vsync %u, prediction %u, fenetre %ux%u, %s%s", options.yeux, options.optim ? 1u : 0u, options.plein ? 1u : 0u,
 									  options.vsync ? 1u : 0u, options.prediction ? 1u : 0u, devInit.width, devInit.height, NkGraphicsApiName(devInit.api),
 									  !options.essaiTrajet ? "" : (options.traceBrute ? ", essai trajet brut" : ", essai trajet lisse")));
 	fournil::Reseau reseau;
+	reseau.MesurerLatence(options.latence);
 	if (!seul && !reseau.Demarrer(options.role, options.pair, uint16(options.port))) {
 		logger.Warn("[reseau] le programme continue seul");
 	}
@@ -205,11 +235,12 @@ int nkmain(const NkEntryState &state) {
 	bool lisibiliteNotee = false;
 	while (tourne && fenetre.IsOpen()) {
 		fournil::Commandes commandes;
+		DemandesGarde garde;
 		bool rejouer = image == 0; // la fournée démarre seule à la première image
 		NkEvent *ev = nullptr;
 		while (NkEvents().PollEvent(ev)) {
 			if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
-			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer);
+			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer, garde);
 		}
 		if (rejouer && options.essaiTrajet) {
 			const float32 vraie = fournil::JouerEssai(trajet);
@@ -226,6 +257,21 @@ int nkmain(const NkEntryState &state) {
 		if (!tete.MettreAJour()) break;
 		commandes.saisir = commandes.saisir || tete.ActionSaisir();
 		commandes.teleporter = commandes.teleporter || tete.ActionTeleporter();
+		if (garde.garder || garde.recharger || garde.origine) {
+			if (interaction.Tenu() >= 0) {
+				messageGarde = "Posez d'abord le meuble (E).";
+			}
+			else if (garde.garder) {
+				(void)sauvegarde.Garder(objets, messageGarde);
+			}
+			else if (garde.recharger) {
+				(void)sauvegarde.Recharger(objets, c, messageGarde);
+			}
+			else {
+				sauvegarde.Origine(objets, messageGarde);
+			}
+			interaction.Annoncer(messageGarde.CStr());
+		}
 		if (tete.PoseValide()) {
 			interaction.MettreAJour(tete.CentreTete(), tete.Regard(), commandes, objets, c, tete);
 			son.Ecouter(tete.CentreTete(), tete.Regard(), tete.Haut());
@@ -262,21 +308,33 @@ int nkmain(const NkEntryState &state) {
 				if (tete.PoseValide()) {
 					NkTextRenderer *texte = ecran->GetTextRenderer();
 					for (uint32 v = 0; v < nbVues; ++v) rendu.DessinerOeil(r2d, piece, vues[v].oeil, vues[v].zone);
-					for (uint32 v = 0; v < nbVues; ++v)
-						rendu.DessinerObjets(r2d, objets, interaction, vues[v].oeil, vues[v].zone);
+					// Pleins, les meubles viennent en dernier : ils cachent ce qui est derrière eux.
+					for (uint32 v = 0; v < nbVues; ++v) {
+						if (rendu.Plein()) rendu.DessinerCible(r2d, interaction, vues[v].oeil, vues[v].zone);
+						else rendu.DessinerObjets(r2d, objets, interaction, vues[v].oeil, vues[v].zone);
+					}
 					for (uint32 v = 0; v < nbVues; ++v)
 						fournil::DessinerTrajet(r2d, rendu, trajet, options.traceBrute, vues[v].oeil, vues[v].zone);
 					temps.FinEtape(fournil::Etape::LIGNES);
 					for (uint32 v = 0; v < nbVues; ++v)
 						panneau.Dessiner(r2d, texte, rendu, interaction, vues[v].oeil, vues[v].zone);
-					// Après le panneau : accroché au mur, il est toujours derrière la tête.
 					fournil::PoseTete autre;
-					if (reseau.Autre(autre)) {
+					const bool present = reseau.Autre(autre);
+					temps.FinEtape(fournil::Etape::PANNEAU);
+					if (rendu.Plein()) {
+						for (uint32 v = 0; v < nbVues; ++v)
+							rendu.DessinerMeublesPleins(r2d, objets, interaction, vues[v].oeil, vues[v].zone,
+														present ? &autre : nullptr, couleurAutre);
+						temps.FinEtape(fournil::Etape::LIGNES);
+					}
+					// Après le panneau : accroché au mur, il est toujours derrière la tête.
+					else if (present) {
 						for (uint32 v = 0; v < nbVues; ++v)
 							rendu.DessinerTete(r2d, autre, vues[v].oeil, vues[v].zone, couleurAutre);
 					}
 					if (!lisibiliteNotee) {
 						lisibiliteNotee = true;
+						logger.Infof("[rendu] premiere image : %u faces pleines, %u lignes", rendu.Faces(), rendu.Lignes());
 						const NkVec3f &t = tete.CentreTete();
 						const NkVec3f &p = panneau.Centre();
 						const float32 dx = p.x - t.x, dy = p.y - t.y, dz = p.z - t.z;

@@ -115,6 +115,41 @@ Le même trajet fabriqué (`--essai-trajet 1`), en stéréo : avant, un segment 
 | 24/12/2026 | William | lignes dessinées par image | 3249 |  373 |
 |  24/12/2026| William | longueur du trajet (m), pour 14,46 m vrais | 19,18 | 14,39 |
 
+## S5 : garder et recharger la pièce
+
+`--essai-garde 1` déplace les trois meubles mobiles, garde la pièce, remet l'origine, recharge et compare ; il essaie ensuite trois fichiers faux.
+
+| Date | Membre | Mesure | Résultat |
+|---|---|---|---|
+| 29/12/2026 | Ornela | écart maximal après rechargement (3 meubles) | 0,000 mm, rotations justes |
+| 29/12/2026 | Ornela | fichiers faux refusés (hors de la pièce, meubles qui se touchent, illisible) | 3 sur 3 |
+
+## S5 : le coût des murs et des meubles pleins
+
+Machine d'Ornela, **sur batterie**, stéréo, même protocole S4 avec en plus `--arrangement origine`, en alternant `--plein 0` et `--plein 1`. Le chiffre retenu est la médiane de 3 lancements (`mesures/s5_fil_de_fer.txt`, `mesures/s5_plein.txt`).
+
+| Date | Membre | Mesure | Fil de fer (ms) | Plein (ms) |
+|---|---|---|---|---|
+| 29/12/2026 | Ornela | dessin CPU | 0,1289 | 1,0925 |
+| 29/12/2026 | Ornela | total de l'image | 2,0741 | 2,0280 |
+
+Le dessin plein coûte environ 1 ms de calcul de plus. Le total ne le montre pas : il varie davantage d'un lancement à l'autre. Avec les réglages par défaut (Vulkan, synchronisation verticale), un lancement de chaque donne 16,38 et 16,11 ms par image : les 60 images par seconde sont tenues. Pour refaire les mesures de S4 avec cette version, ajouter `--plein 0 --arrangement origine`.
+
+## S5 : la latence entre deux programmes
+
+Aller-retour d'une pose, mesuré par le programme (`--mesure-latence`), environ 30 poses par seconde, synchronisation verticale active.
+
+**Ces chiffres viennent d'UNE SEULE machine** : les deux programmes tournent sur le PC d'Ornela et se parlent par 127.0.0.1. Ils vérifient la méthode, ils ne disent rien d'un vrai réseau. Fichier : `mesures/s5_latence_une_machine.txt`.
+
+| Date | Membre | Lancement | Médiane guide / servie (ms) | 95 % sous, guide / servie (ms) |
+|---|---|---|---|---|
+| 29/12/2026 | Ornela | 1 (20:43), avant l'allègement du dessin | 0,53 / 0,54 | 30,99 / 20,43 |
+| 29/12/2026 | Ornela | 2 (20:57) | 16,60 / 16,60 | 32,99 / 33,00 |
+| 29/12/2026 | Ornela | 3 (20:58) | 16,62 / 16,60 | 32,92 / 32,80 |
+| à faire | Ornela et William | **deux machines** | | |
+
+**Lecture.** Sur une seule machine, le réseau ne prend presque rien (0,12 ms au minimum) ; ce qu'on mesure est surtout l'attente de l'image suivante, 16,7 ms à 60 images par seconde, de chaque côté. La médiane change donc d'un lancement à l'autre, selon le décalage entre les deux programmes : un seul lancement ne suffit pas. Les étapes pour deux machines sont dans le README.
+
 ## Précision de la pièce (cotes réelles / cotes dans la scène)
 
 Voir docs/PIECE.md.

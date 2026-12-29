@@ -4,8 +4,9 @@
 // - data/arrangement.txt : un objet par ligne (nom, fichier .obj, position au
 //   sol en cm, rotation en degrés, fixe ou mobile, libellé affiché).
 // - data/objets/*.obj : la forme de chaque meuble en fil de fer (lignes « v »
-//   pour les sommets, « l » ou « f » pour les arêtes), en mètres, origine au
-//   sol au centre de l'objet.
+//   pour les sommets, « l » pour les arêtes, « f » pour les faces pleines), en
+//   mètres, origine au sol au centre de l'objet. Sans aucune ligne « l », les
+//   arêtes sont celles des faces.
 // La rotation est un quart de tour (0, 90, 180, 270) autour de la verticale :
 // la boîte englobante reste alignée sur les axes de la pièce.
 // =============================================================================
@@ -24,12 +25,31 @@ namespace fournil {
 	using nkentseu::NkVector;
 	using nkentseu::math::NkVec3f;
 
+	// Une face pleine (S5) : ses sommets sont indices[premier .. premier + nombre - 1].
+	struct Face {
+		uint32 premier = 0;
+		uint32 nombre = 0;
+	};
+
+	// Un morceau de meuble (un plateau, un pied, une arête seule...) : ce qui se
+	// dessine d'un bloc, du plus loin au plus proche. Il est calculé au chargement :
+	// les faces qui partagent des sommets forment un morceau.
+	struct Morceau {
+		NkVec3f min{ 0.f, 0.f, 0.f }; // repère de l'objet
+		NkVec3f max{ 0.f, 0.f, 0.f };
+		NkVector<uint32> faces;  // indices dans Objet::faces
+		NkVector<uint32> aretes; // paires d'indices dans Objet::sommets
+	};
+
 	struct Objet {
 		NkString nom;
 		NkString libelle;            // nom affiché, avec son article
 		NkString fichier;
 		NkVector<NkVec3f> sommets;   // repère de l'objet, en mètres
 		NkVector<uint32> aretes;     // paires d'indices dans sommets
+		NkVector<uint32> indices;    // sommets des faces, bout à bout
+		NkVector<Face> faces;
+		NkVector<Morceau> morceaux;
 		NkVec3f localMin{ 0.f, 0.f, 0.f };
 		NkVec3f localMax{ 0.f, 0.f, 0.f };
 		NkVec3f position{ 0.f, 0.f, 0.f }; // centre au sol, repère de la pièce
@@ -46,6 +66,16 @@ namespace fournil {
 		float32 DemiZ() const;
 	};
 
+	// Une ligne d'un fichier d'arrangement.
+	struct LigneArrangement {
+		NkString nom;
+		NkString fichier;
+		NkString libelle;
+		float32 x = 0.f, z = 0.f; // mètres
+		int32 quarts = 0;
+		bool fixe = false;
+	};
+
 	class Objets {
 		public:
 			// Lit l'arrangement puis chaque fichier .obj qu'il nomme.
@@ -56,12 +86,19 @@ namespace fournil {
 
 		private:
 			bool ChargerObj(Objet &objet) const;
+			static void Decouper(Objet &objet); // remplit morceaux
 
 			NkVector<Objet> mObjets;
 	};
 
+	// Lit un fichier d'arrangement (data/arrangement.txt, ou celui que garde
+	// Sauvegarde). illisibles : le nombre de lignes ignorées. Faux s'il est introuvable.
+	bool LireArrangement(const char *chemin, NkVector<LigneArrangement> &lignes, uint32 &illisibles);
+
 	// Cherche un fichier depuis le dossier courant puis en remontant de trois
-	// dossiers ; rend son texte. Faux s'il est introuvable.
+	// dossiers. TrouverFichier rend son chemin, LireFichierTexte son texte. Faux
+	// s'il est introuvable.
+	bool TrouverFichier(const char *chemin, NkString &complet);
 	bool LireFichierTexte(const char *chemin, NkString &texte);
 
 } // namespace fournil

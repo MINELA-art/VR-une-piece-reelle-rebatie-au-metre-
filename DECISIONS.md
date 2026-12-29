@@ -106,3 +106,28 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** lisser, puis ne garder un point que tous les 10 cm, et garder une fois l'endroit de chaque arrêt.
 - **Choix :** B.
 - **Raison :** le même trajet donne 14,39 m (0,07 m de moins que le vrai) avec 139 points au lieu de 3185. Se balancer sur place n'ajoute presque rien, car 10 cm est plus grand que les balancements lissés. L'arrêt gardé est nécessaire : sans lui, il manquait jusqu'à 10 cm à l'aller et autant au retour, à chaque poste. Le lissage est court (0,15 s), car un lissage plus long coupe les virages. Une téléportation (plus de 50 cm en une image) n'est pas lissée. Le trajet d'essai est une formule, pas une vraie personne : la mesure sur une vraie marche reste à faire avec la personne servie. L'ancien dessin reste accessible par `--trace brut`, pour la mesure avant / après (MESURES.md).
+
+## S5 — 29 décembre 2026 : garder et recharger la pièce
+
+- **Problème :** la personne servie déplace ses meubles, ferme le programme, et doit retrouver sa pièce comme elle l'a laissée.
+- **Option A :** réécrire `data/arrangement.txt` à chaque enregistrement.
+- **Option B :** écrire un deuxième fichier, `data/arrangement_garde.txt`, dans le même format, et ne jamais toucher à l'arrangement d'origine.
+- **Choix :** B.
+- **Raison :** l'arrangement d'origine est le vrai fournil : il sert de point de comparaison pour les trajets, il ne doit pas se perdre. Le même format se lit et se corrige dans un éditeur de texte. L'enregistrement passe par un fichier provisoire, relu avant de remplacer l'ancien. Le rechargement est tout ou rien : un fichier illisible, un meuble hors de la pièce ou deux meubles qui se touchent, et rien ne bouge. Le four et le pétrin restent fixes, quoi que dise le fichier. Le fichier gardé appartient à chaque machine : il n'est pas versionné.
+
+## S5 — 29 décembre 2026 : l'aspect des murs et les meubles pleins
+
+- **Problème :** en fil de fer sur fond noir, la pièce ne ressemble pas au fournil. NkRender2D ne pose une image que sur un rectangle de l'écran, pas sur un mur vu en perspective.
+- **Option A :** passer au rendu 3D du moteur, avec de vraies textures.
+- **Option B :** garder la projection actuelle et dessiner la matière : aplats de carrelage et d'enduit, carreaux jaunis, joints en lignes ; faces pleines pour les meubles.
+- **Choix :** B.
+- **Raison :** A oblige à réécrire tout le dessin, à la cinquième semaine. En B, les carreaux ont une taille réelle, réglable dans `data/piece.txt`. Il n'y a pas de tampon de profondeur : les murs passent d'abord, puis les morceaux de meubles, du plus loin au plus proche. Les couleurs d'état (fixe, déplaçable, visé, tenu, refusé) sont gardées.
+- **Un premier essai trop lent :** un carreau par facette, rempli avec `FillTriangle`, donnait 20 à 26 ms par image (OpenGL). Le moteur ouvre un lot par triangle : environ 2700 lots par image, alors que sa réserve est prévue pour 85 environ. `FillRect`, comme les lignes, se fond dans le lot en cours. Les polygones sont donc remplis par bandes horizontales avec `FillRect` : 1 à 8 lots par image selon le point de vue, environ 2 ms par image (MESURES.md).
+
+## S5 — 29 décembre 2026 : mesurer la latence entre deux programmes (PJ-4067)
+
+- **Problème :** chaque paquet porte son heure d'envoi, mais deux PC n'ont pas la même heure.
+- **Option A :** accorder les horloges, puis mesurer l'aller simple.
+- **Option B :** mesurer l'aller-retour : l'autre renvoie l'heure reçue avec le temps pendant lequel il l'a gardée, et on compare avec sa propre horloge.
+- **Choix :** B.
+- **Raison :** une seule horloge sert, il n'y a rien à accorder, et aucun paquet n'est ajouté : l'écho voyage avec les poses. Limite : l'aller simple n'est qu'estimé (la moitié), et les paquets sont lus une fois par image, donc l'attente de l'image suivante est comptée.

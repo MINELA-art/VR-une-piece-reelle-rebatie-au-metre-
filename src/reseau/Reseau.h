@@ -9,11 +9,20 @@
 //   33 ms plus tard, la remplace.
 // - Chaque paquet porte un numéro de séquence (une pose plus vieille que la
 //   dernière reçue est jetée) et son heure d'envoi (pour la latence, S5).
+// - S5, la latence : deux machines n'ont pas la même heure, à quelques dizaines
+//   de millisecondes près ; soustraire l'heure d'envoi de l'heure d'arrivée ne
+//   voudrait rien dire. On mesure donc l'aller-retour avec une seule horloge :
+//   chaque paquet renvoie l'heure du dernier paquet reçu de l'autre et le temps
+//   qu'il a attendu ici. Aller-retour = maintenant - heure renvoyée - attente.
+//   Le programme lit le réseau une fois par image : l'aller-retour comprend
+//   donc jusqu'à une image d'attente de chaque côté. C'est le retard que voit
+//   vraiment la personne, pas celui du câble.
 //
 // Les en-têtes de NKNetwork (et de Windows) restent dans Reseau.cpp.
 // =============================================================================
 #pragma once
 
+#include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKMath/NKMath.h"
 #include "NKTime/NkChrono.h"
@@ -26,6 +35,7 @@ namespace fournil {
 	using nkentseu::NkString;
 	using nkentseu::uint16;
 	using nkentseu::uint32;
+	using nkentseu::uint64;
 	using nkentseu::math::NkVec3f;
 
 	enum class RoleReseau : uint32 { AUCUN = 0, GUIDE = 1, SERVIE = 2 };
@@ -60,6 +70,8 @@ namespace fournil {
 
 			// Heure d'envoi de la dernière pose reçue (ms, UTC, horloge de l'autre).
 			int64 HeureEnvoiRecue() const noexcept { return mHeureEnvoiRecue; }
+			// Où ajouter le résultat en fin de lancement (vide : le journal seulement).
+			void MesurerLatence(const NkString &fichier) { mFichierLatence = fichier; }
 			uint32 Envoyees() const noexcept { return mSequence; }
 			uint32 Recues() const noexcept { return mRecues; }
 			uint32 Jetees() const noexcept { return mJetees; }
@@ -67,6 +79,8 @@ namespace fournil {
 		private:
 			void Envoyer(const PoseTete &moi);
 			void Recevoir(float64 maintenant);
+			uint64 Microsecondes() const;
+			void EcrireLatence() const;
 
 			struct Lien; // le socket et l'adresse de l'autre (NKNetwork)
 			Lien *mLien = nullptr;
@@ -80,6 +94,15 @@ namespace fournil {
 			uint32 mRecues = 0;
 			uint32 mJetees = 0;            // en retard, ou paquet étranger
 			bool mPresent = false;
+
+			// Latence (S5)
+			static constexpr uint32 kLatencesMax = 100000; // près d'une heure à 30 par seconde
+			NkString mFichierLatence;
+			nkentseu::NkVector<float64> mAllersRetours; // ms
+			uint32 mLancement = 0;         // distingue ce lancement d'un lancement précédent
+			uint32 mLancementAutre = 0;
+			uint64 mHorlogeAutre = 0;      // horloge de l'autre, dans son dernier paquet (µs)
+			uint64 mArriveeAutre = 0;      // quand je l'ai lu, à mon horloge (µs) ; 0 = jamais
 			PoseTete mAutre;
 	};
 

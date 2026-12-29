@@ -1,0 +1,30 @@
+Latence, 29/12/2026 20:43 - role guide, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 0.53, moyenne 7.78, min 0.20, 95 % sous 30.99, max 47.57 (946 mesures)
+aller simple estime, la moitie de la mediane (ms) : 0.26
+poses : 950 envoyees, 948 recues, 0 jetees
+
+Latence, 29/12/2026 20:43 - role servie, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 0.54, moyenne 8.45, min 0.19, 95 % sous 20.43, max 255.58 (948 mesures)
+aller simple estime, la moitie de la mediane (ms) : 0.27
+poses : 950 envoyees, 949 recues, 0 jetees
+
+Latence, 29/12/2026 20:57 - role servie, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 16.60, moyenne 12.40, min 0.12, 95 % sous 33.00, max 34.14 (998 mesures)
+aller simple estime, la moitie de la mediane (ms) : 8.30
+poses : 1000 envoyees, 999 recues, 0 jetees
+
+Latence, 29/12/2026 20:57 - role guide, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 16.60, moyenne 12.43, min 0.13, 95 % sous 32.99, max 34.30 (997 mesures)
+aller simple estime, la moitie de la mediane (ms) : 8.30
+poses : 1001 envoyees, 1000 recues, 0 jetees
+
+Latence, 29/12/2026 20:58 - role servie, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 16.60, moyenne 11.96, min 0.12, 95 % sous 32.80, max 34.67 (999 mesures)
+aller simple estime, la moitie de la mediane (ms) : 8.30
+poses : 1001 envoyees, 1000 recues, 0 jetees
+
+Latence, 29/12/2026 20:58 - role guide, MEME MACHINE (boucle locale)
+aller-retour (ms) : mediane 16.62, moyenne 11.97, min 0.14, 95 % sous 32.92, max 34.22 (999 mesures)
+aller simple estime, la moitie de la mediane (ms) : 8.31
+poses : 1001 envoyees, 1001 recues, 0 jetees
+

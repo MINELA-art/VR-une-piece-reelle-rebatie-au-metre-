@@ -29,10 +29,19 @@ namespace fournil {
 		bool traceBrute = false;  // --trace lisse|brut : la ligne propre, ou un segment par image
 		bool essaiTrajet = false; // --essai-trajet 0|1 : un trajet fabriqué, de longueur connue
 
+		// La pièce gardée (S5)
+		NkString garde;             // --garde FICHIER : où garder (vide = data/arrangement_garde.txt)
+		bool origine = false;       // --arrangement garde|origine : au lancement, recharger ou non
+		bool essaiGarde = false;    // --essai-garde 0|1 : déplacer, garder, recharger, comparer
+
+		bool plein = true;          // --plein 0|1 (S5) : murs et meubles pleins, ou le fil de fer d'avant
+
 		// Deux instances (PJ-4067) : --role guide|servie --pair 127.0.0.1 --port 47067
 		RoleReseau role = RoleReseau::AUCUN;
 		NkString pair = "127.0.0.1"; // adresse IPv4 de l'autre
 		uint32 port = 47067;         // port du guide ; la personne servie prend le suivant
+
+		NkString latence;            // --mesure-latence FICHIER : y ajoute l'aller-retour mesuré (S5)
 
 		void Lire(const nkentseu::NkVector<NkString> &args);
 	};

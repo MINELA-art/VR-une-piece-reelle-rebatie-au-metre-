@@ -3,6 +3,9 @@
 // =============================================================================
 #include "Reseau.h"
 
+#include "NKContainers/Utilities/NkSort.h"
+#include "NKFileSystem/NkDirectory.h"
+#include "NKFileSystem/NkFile.h"
 #include "NKLogger/NkLog.h"
 #include "NKNetwork/Protocol/NkBitStream.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -11,14 +14,16 @@
 namespace fournil {
 
 	using namespace nkentseu::net;
-	using nkentseu::uint64;
 	using nkentseu::uint8;
 
 	namespace {
 
-		// Le paquet : signature, rôle, séquence, heure d'envoi, centre, regard, haut.
-		constexpr uint32 kSignature = 0x46524E31u; // « FRN1 »
-		constexpr uint32 kTaille = 4 + 1 + 4 + 8 + 3 * 12;
+		// Le paquet : signature, rôle, séquence, heure d'envoi, centre, regard, haut ;
+		// depuis S5 : mon lancement, mon horloge, puis ce que je renvoie à l'autre (son
+		// lancement, son horloge, l'attente ici). Signature changée : un programme de S4
+		// et un programme de S5 ne se comprennent pas, il faut la même version des deux côtés.
+		constexpr uint32 kSignature = 0x46524E32u; // « FRN2 »
+		constexpr uint32 kTaille = 4 + 1 + 4 + 8 + 3 * 12 + 4 + 8 + 4 + 8 + 4;
 
 		// Un nombre raisonnable (ni NaN, ni infini, ni hors de la pièce).
 		bool Raisonnable(const NkVec3f &v, float32 max) {
@@ -77,6 +82,10 @@ namespace fournil {
 		mRole = role;
 		mSequence = mRecues = mJetees = mSequenceRecue = 0;
 		mPresent = false;
+		mAllersRetours.Clear();
+		mLancement = uint32(nkentseu::NkSystemClock::UnixMilliseconds());
+		mLancementAutre = 0;
+		mHorlogeAutre = mArriveeAutre = 0;
 		mDerniereReception = -1e9;
 		mProchainEnvoi = 0.0;
 		(void)mHorloge.Reset();
@@ -89,6 +98,7 @@ namespace fournil {
 	void Reseau::Arreter() {
 		if (mLien == nullptr) return;
 		logger.Infof("[reseau] fin : %u poses envoyees, %u recues, %u jetees", mSequence, mRecues, mJetees);
+		EcrireLatence();
 		delete mLien;
 		mLien = nullptr;
 		NkSocket::PlatformShutdown();
@@ -123,6 +133,12 @@ namespace fournil {
 		Ecrire(e, moi.centre);
 		Ecrire(e, moi.regard);
 		Ecrire(e, moi.haut);
+		const uint64 maintenant = Microsecondes();
+		e.WriteU32(mLancement);
+		e.WriteU64(maintenant);
+		e.WriteU32(mLancementAutre);
+		e.WriteU64(mHorlogeAutre);
+		e.WriteU32(mArriveeAutre != 0 ? uint32(maintenant - mArriveeAutre) : 0u);
 		// Un envoi refusé n'est pas grave : la pose suivante part dans 33 ms.
 		if (!e.IsOverflowed()) (void)mLien->socket.SendTo(tampon, e.BytesWritten(), mLien->autre);
 	}
@@ -150,6 +166,11 @@ namespace fournil {
 			p.centre = Lire(l);
 			p.regard = Lire(l);
 			p.haut = Lire(l);
+			const uint32 lancement = l.ReadU32();
+			const uint64 horloge = l.ReadU64();
+			const uint32 lancementRenvoye = l.ReadU32();
+			const uint64 horlogeRenvoyee = l.ReadU64();
+			const uint32 attente = l.ReadU32();
 			// Une pose plus vieille que la dernière reçue est jetée, sauf si
 			// l'autre s'était tu : il a pu être relancé, et repartir de 1.
 			const bool nouvelle = !suivi || nkentseu::int32(sequence - mSequenceRecue) > 0;
@@ -162,9 +183,49 @@ namespace fournil {
 			mSequenceRecue = sequence;
 			mHeureEnvoiRecue = heure;
 			mDerniereReception = maintenant;
+			const uint64 lu = Microsecondes();
+			mLancementAutre = lancement;
+			mHorlogeAutre = horloge;
+			mArriveeAutre = lu;
+			// L'autre me renvoie-t-il une heure de CE lancement ? Alors l'aller-retour est juste.
+			if (lancementRenvoye == mLancement && horlogeRenvoyee != 0 && horlogeRenvoyee + attente <= lu &&
+				mAllersRetours.Size() < kLatencesMax) {
+				mAllersRetours.PushBack(float64(lu - horlogeRenvoyee - attente) / 1000.0);
+			}
 			suivi = true;
 			++mRecues;
 		}
+	}
+
+	uint64 Reseau::Microsecondes() const {
+		return uint64(mHorloge.Elapsed().ToSeconds() * 1e6) + 1u; // jamais 0 : 0 veut dire « jamais »
+	}
+
+	void Reseau::EcrireLatence() const {
+		nkentseu::NkVector<float64> v = mAllersRetours;
+		const uint32 n = uint32(v.Size());
+		if (n == 0) {
+			logger.Info("[latence] aucun aller-retour mesure");
+			return;
+		}
+		nkentseu::NkSort(v.Begin(), v.End());
+		float64 somme = 0.0;
+		for (uint32 i = 0; i < n; ++i) somme += v[i];
+		const float64 mediane = (n & 1u) ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
+		const nkentseu::NkSystemDateTime d = nkentseu::NkSystemClock::LocalNow();
+		// L'adresse de l'autre n'est pas écrite : le fichier va dans un dépôt public.
+		const NkString texte = NkString::Format(
+			"Latence, %02d/%02d/%04d %02d:%02d - role %s, %s\n"
+			"aller-retour (ms) : mediane %.2f, moyenne %.2f, min %.2f, 95 %% sous %.2f, max %.2f (%u mesures)\n"
+			"aller simple estime, la moitie de la mediane (ms) : %.2f\n"
+			"poses : %u envoyees, %u recues, %u jetees\n\n",
+			d.day, d.month, d.year, d.hour, d.minute, mRole == RoleReseau::GUIDE ? "guide" : "servie",
+			mLien != nullptr && mLien->autre.IsLoopback() ? "MEME MACHINE (boucle locale)" : "autre machine", mediane,
+			somme / float64(n), v[0], v[(n - 1) * 95 / 100], v[n - 1], n, mediane * 0.5, mSequence, mRecues, mJetees);
+		logger.Infof("[latence] %s", texte.CStr());
+		if (mFichierLatence.Empty()) return;
+		nkentseu::NkDirectory::Create("mesures");
+		(void)nkentseu::NkFile::AppendAllText(mFichierLatence.CStr(), texte.CStr());
 	}
 
 	bool Reseau::Autre(PoseTete &pose) const {

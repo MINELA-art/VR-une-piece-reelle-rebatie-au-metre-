@@ -43,6 +43,8 @@ namespace fournil {
 
 			// Dernière consigne ou dernier refus, pour le panneau (vide sinon).
 			const NkString &Message() const noexcept { return mMessage; }
+			// Un message venu d'ailleurs (la pièce gardée, rechargée...).
+			void Annoncer(const char *texte) { Dire(texte); }
 			uint32 Teleportations() const noexcept { return mTeleportations; }
 
 		private:

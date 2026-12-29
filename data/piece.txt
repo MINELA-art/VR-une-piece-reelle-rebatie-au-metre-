@@ -17,5 +17,11 @@ fenetre_allege          100
 # distance du mur de la porte au bord de la fenêtre ; -1 = centrée sur le mur
 fenetre_depuis_mur_porte -1
 
+# carrelage des murs, enduit au-dessus. ESTIMÉ sur les photos (porte-fermee.jpeg,
+# mur-1.jpeg), pas mesuré au mètre ruban : à vérifier au fournil.
+carreau_largeur         20
+carreau_hauteur         30
+carrelage_hauteur       210
+
 # écart interpupillaire de départ, en millimètres
 ipd_mm                  63

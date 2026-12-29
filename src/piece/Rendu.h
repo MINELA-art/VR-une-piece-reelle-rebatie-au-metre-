@@ -12,10 +12,17 @@
 // dit de quels côtés du champ il sort : une boîte, un meuble ou une arête
 // entièrement d'un même côté est écarté sans découpe, et une arête entièrement
 // dans le champ est tracée sans découpe. Les lignes tracées sont les mêmes.
+//
+// S5, dessin plein (Remplir(true), option --plein 1) : les murs ont leur matière
+// (Murs.h) et les meubles des faces de couleur unie. Il n'y a pas de tampon de
+// profondeur en 2D : on peint du plus loin au plus proche. La pièce est convexe,
+// ses murs passent donc toujours en premier ; les morceaux de meubles sont
+// triés entre eux pour chaque œil (Ordonner).
 // =============================================================================
 #pragma once
 
 #include "Interaction.h"
+#include "Murs.h"
 #include "Objets.h"
 #include "Piece.h"
 #include "Reseau.h"
@@ -34,6 +41,8 @@ namespace fournil {
 	class Rendu {
 		public:
 			void Optimiser(bool oui) noexcept { mOptim = oui; }
+			void Remplir(bool oui) noexcept { mPlein = oui; }
+			bool Plein() const noexcept { return mPlein; }
 
 			// Une fois par image, avant les yeux : remet le compteur à zéro et,
 			// si le dessin est optimisé, place les sommets dans la pièce.
@@ -46,6 +55,16 @@ namespace fournil {
 			// la cible de téléportation au sol et le réticule de visée.
 			void DessinerObjets(nkentseu::renderer::NkRender2D *cible, const Objets &objets,
 								const Interaction &interaction, const Oeil &oeil, const Zone &zone);
+
+			// Les mêmes, pleins. À appeler après le trajet et le panneau, que les
+			// meubles peuvent cacher. autre : la tête de l'autre personne, triée avec
+			// les meubles (nullptr : personne).
+			void DessinerMeublesPleins(nkentseu::renderer::NkRender2D *cible, const Objets &objets,
+									   const Interaction &interaction, const Oeil &oeil, const Zone &zone,
+									   const PoseTete *autre, const nkentseu::math::NkVec4f &couleurAutre);
+			// Le cercle de téléportation, au sol (dessin plein : avant les meubles).
+			void DessinerCible(nkentseu::renderer::NkRender2D *cible, const Interaction &interaction, const Oeil &oeil,
+							   const Zone &zone);
 
 			// La tête de l'autre personne (réseau) : une boîte de 20 x 25 x 22 cm
 			// tournée comme sa tête, et un trait de 40 cm dans son regard.
@@ -60,6 +79,8 @@ namespace fournil {
 
 			// Segments envoyés au moteur depuis Preparer (compteur de mesure).
 			uint32 Lignes() const noexcept { return mLignes; }
+			// Faces pleines envoyées depuis Preparer.
+			uint32 Faces() const noexcept { return mFaces; }
 
 		private:
 			// Un sommet vu par un œil. cotes : les côtés du champ dont il sort
@@ -77,6 +98,25 @@ namespace fournil {
 			void Decouper(nkentseu::renderer::NkRender2D *cible, nkentseu::math::NkVec4f ca, nkentseu::math::NkVec4f cb,
 						  const Zone &zone, const nkentseu::math::NkVec4f &couleur);
 
+			// Un polygone convexe du monde (3 à 8 sommets), découpé au champ de l'œil.
+			void Polygone(nkentseu::renderer::NkRender2D *cible, const NkMat4f &vp, const NkVec3f *p, uint32 nb,
+						  const Zone &zone, const nkentseu::math::NkVec4f &couleur);
+			void Reticule(nkentseu::renderer::NkRender2D *cible, const Zone &zone);
+			// Un morceau à peindre : une boîte dans la pièce, et d'où il vient.
+			struct APeindre {
+				NkVec3f min, max;
+				int32 objet = -1; // -1 : la tête de l'autre
+				uint32 morceau = 0;
+			};
+			// Range mAPeindre dans mOrdre, du plus caché au plus proche de l'œil.
+			void Ordonner(const NkVec3f &oeil);
+
+			Murs mMurs;
+			NkVector<APeindre> mAPeindre;
+			NkVector<uint32> mOrdre;
+			NkVector<uint32> mCache; // combien de morceaux restants chacun peut cacher
+			bool mPlein = true;
+			uint32 mFaces = 0;
 			bool mOptim = true;
 			NkVector<NkVec3f> mCoins;          // 8 coins par boîte de la pièce
 			NkVector<NkVec3f> mSommets;        // sommets des meubles, dans la pièce

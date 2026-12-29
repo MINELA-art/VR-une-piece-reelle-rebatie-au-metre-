@@ -46,6 +46,10 @@ Une règle virtuelle d'un mètre est posée au sol, à 30 cm du mur de la porte 
 
 Valeurs relues par le programme le 16/12/2026 (journal `[cotes]`, 12 cotes vérifiées dont les deux fenêtres et leur largeur de 200 cm, 0 hors tolérance). La scène est construite depuis `data/piece.txt` : l'écart nul vérifie la construction, pas le relevé au mètre ruban.
 
+## L'aspect des murs
+
+Dans la scène (S5), les murs ont du carrelage blanc jusqu'à 210 cm, en carreaux de 20 × 30 cm, puis de l'enduit gris. Ces trois dimensions sont **estimées** d'après `porte-fermee.jpeg` et `mur-1.jpeg` : elles ne viennent pas du mètre ruban. Une fois mesurées, elles se corrigent dans `data/piece.txt` (`carreau_largeur`, `carreau_hauteur`, `carrelage_hauteur`).
+
 ## Les photos
 
 Photos prises par l'équipe dans le fournil, en petit format, dans `docs/photos/`. Les vidéos vont dans la release.

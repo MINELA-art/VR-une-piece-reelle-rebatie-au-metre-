@@ -105,17 +105,21 @@ namespace fournil {
 
 	} // namespace
 
-	bool LireFichierTexte(const char *chemin, NkString &texte) {
+	bool TrouverFichier(const char *chemin, NkString &complet) {
 		static const char *kPrefixes[] = { "", "../", "../../", "../../../" };
 		for (const char *prefixe : kPrefixes) {
-			NkString complet(prefixe);
+			complet = prefixe;
 			complet += chemin;
-			if (nkentseu::NkFile::Exists(complet.CStr())) {
-				texte = nkentseu::NkFile::ReadAllText(complet.CStr());
-				return true;
-			}
+			if (nkentseu::NkFile::Exists(complet.CStr())) return true;
 		}
 		return false;
+	}
+
+	bool LireFichierTexte(const char *chemin, NkString &texte) {
+		NkString complet;
+		if (!TrouverFichier(chemin, complet)) return false;
+		texte = nkentseu::NkFile::ReadAllText(complet.CStr());
+		return true;
 	}
 
 	NkVec3f Objet::VersPiece(const NkVec3f &local) const {
@@ -149,7 +153,10 @@ namespace fournil {
 		}
 		objet.sommets.Clear();
 		objet.aretes.Clear();
-		ParLigne(texte, [&objet](char *ligne) {
+		objet.indices.Clear();
+		objet.faces.Clear();
+		NkVector<uint32> bords; // arêtes des faces, gardées si le fichier n'a pas de « l »
+		ParLigne(texte, [&objet, &bords](char *ligne) {
 			char *mots[16];
 			const uint32 n = Mots(ligne, mots, 16);
 			if (n == 0 || mots[0][0] == '#') return;
@@ -163,16 +170,30 @@ namespace fournil {
 				const uint32 nb = uint32(objet.sommets.Size());
 				const bool face = Egal(mots[0], "f");
 				const uint32 derniere = face ? n : n - 1; // une face se referme
+				NkVector<uint32> &aretes = face ? bords : objet.aretes;
+				if (face && n >= 4) {
+					Face f;
+					f.premier = uint32(objet.indices.Size());
+					bool juste = true;
+					for (uint32 i = 1; i < n; ++i) {
+						uint32 a = 0;
+						if (Indice(mots[i], nb, a)) objet.indices.PushBack(a);
+						else juste = false;
+					}
+					f.nombre = uint32(objet.indices.Size()) - f.premier;
+					if (juste) objet.faces.PushBack(f);
+				}
 				for (uint32 i = 1; i < derniere; ++i) {
 					const uint32 j = (i + 1 < n) ? i + 1 : 1;
 					uint32 a = 0, b = 0;
 					if (Indice(mots[i], nb, a) && Indice(mots[j], nb, b)) {
-						objet.aretes.PushBack(a);
-						objet.aretes.PushBack(b);
+						aretes.PushBack(a);
+						aretes.PushBack(b);
 					}
 				}
 			}
 		});
+		if (objet.aretes.Empty()) objet.aretes = bords;
 		if (objet.sommets.Empty() || objet.aretes.Empty()) {
 			logger.Errorf("[objets] %s : aucun sommet ou aucune arete", objet.fichier.CStr());
 			return false;
@@ -188,44 +209,135 @@ namespace fournil {
 			if (s.y > objet.localMax.y) objet.localMax.y = s.y;
 			if (s.z > objet.localMax.z) objet.localMax.z = s.z;
 		}
+		Decouper(objet);
 		return true;
 	}
 
-	bool Objets::Charger(const char *arrangement) {
-		NkString texte;
-		if (!LireFichierTexte(arrangement, texte)) {
-			logger.Errorf("[objets] arrangement introuvable : %s", arrangement);
-			return false;
+	void Objets::Decouper(Objet &objet) {
+		// Les sommets reliés par une face reçoivent le même numéro de morceau.
+		const uint32 nb = uint32(objet.sommets.Size());
+		constexpr uint32 kAucun = ~0u;
+		NkVector<uint32> groupe;
+		groupe.Resize(nb);
+		for (uint32 i = 0; i < nb; ++i) groupe[i] = kAucun;
+		for (uint32 i = 0; i < objet.indices.Size(); ++i) groupe[objet.indices[i]] = objet.indices[i];
+		for (bool change = true; change;) {
+			change = false;
+			for (uint32 f = 0; f < objet.faces.Size(); ++f) {
+				const Face &face = objet.faces[f];
+				uint32 petit = kAucun;
+				for (uint32 k = 0; k < face.nombre; ++k) {
+					const uint32 g = groupe[objet.indices[face.premier + k]];
+					if (g < petit) petit = g;
+				}
+				for (uint32 k = 0; k < face.nombre; ++k) {
+					uint32 &g = groupe[objet.indices[face.premier + k]];
+					change = change || g != petit;
+					g = petit;
+				}
+			}
 		}
-		mObjets.Clear();
-		bool ok = true;
-		ParLigne(texte, [this, &ok](char *ligne) {
+
+		objet.morceaux.Clear();
+		NkVector<uint32> morceauDe; // groupe -> indice du morceau
+		morceauDe.Resize(nb);
+		for (uint32 i = 0; i < nb; ++i) morceauDe[i] = kAucun;
+		auto Etendre = [&objet](Morceau &m, uint32 sommet, bool premier) {
+			const NkVec3f &s = objet.sommets[sommet];
+			if (premier) {
+				m.min = m.max = s;
+				return;
+			}
+			m.min = NkVec3f(s.x < m.min.x ? s.x : m.min.x, s.y < m.min.y ? s.y : m.min.y, s.z < m.min.z ? s.z : m.min.z);
+			m.max = NkVec3f(s.x > m.max.x ? s.x : m.max.x, s.y > m.max.y ? s.y : m.max.y, s.z > m.max.z ? s.z : m.max.z);
+		};
+		for (uint32 i = 0; i < nb; ++i) {
+			if (groupe[i] == kAucun) continue;
+			const bool nouveau = morceauDe[groupe[i]] == kAucun;
+			if (nouveau) {
+				morceauDe[groupe[i]] = uint32(objet.morceaux.Size());
+				objet.morceaux.PushBack(Morceau());
+			}
+			Etendre(objet.morceaux[morceauDe[groupe[i]]], i, nouveau);
+		}
+		for (uint32 f = 0; f < objet.faces.Size(); ++f)
+			objet.morceaux[morceauDe[groupe[objet.indices[objet.faces[f].premier]]]].faces.PushBack(f);
+		// Une arête d'un bloc plein va avec lui ; une arête seule (les montants
+		// de l'étagère) est un morceau à elle seule.
+		for (uint32 k = 0; k + 1 < objet.aretes.Size(); k += 2) {
+			const uint32 a = objet.aretes[k], b = objet.aretes[k + 1];
+			if (groupe[a] != kAucun && groupe[a] == groupe[b]) {
+				Morceau &m = objet.morceaux[morceauDe[groupe[a]]];
+				m.aretes.PushBack(a);
+				m.aretes.PushBack(b);
+				continue;
+			}
+			Morceau seule;
+			Etendre(seule, a, true);
+			Etendre(seule, b, false);
+			seule.aretes.PushBack(a);
+			seule.aretes.PushBack(b);
+			objet.morceaux.PushBack(seule);
+		}
+	}
+
+	bool LireArrangement(const char *chemin, NkVector<LigneArrangement> &lignes, uint32 &illisibles) {
+		lignes.Clear();
+		illisibles = 0;
+		NkString texte;
+		if (!LireFichierTexte(chemin, texte)) return false;
+		ParLigne(texte, [&lignes, &illisibles](char *ligne) {
 			char *mots[8];
 			const uint32 n = Mots(ligne, mots, 8);
 			if (n == 0 || mots[0][0] == '#') return;
 			float32 xCm = 0.f, zCm = 0.f, rotation = 0.f;
 			if (n < 6 || !Nombre(mots[2], xCm) || !Nombre(mots[3], zCm) || !Nombre(mots[4], rotation)) {
 				logger.Warnf("[objets] ligne ignoree (format : nom fichier x z rotation fixe|mobile) : %s", mots[0]);
+				++illisibles;
 				return;
 			}
-			Objet objet;
-			objet.nom = mots[0];
-			objet.fichier = mots[1];
-			objet.position = NkVec3f(xCm * 0.01f, 0.f, zCm * 0.01f);
-			objet.quartsDeTour = (int32(rotation + 0.5f) / 90) & 3;
-			objet.fixe = Egal(mots[5], "fixe");
-			objet.libelle = (n >= 7) ? mots[6] : mots[0];
-			for (uint32 k = 0; k < objet.libelle.Length(); ++k) {
-				if (objet.libelle[k] == '_') objet.libelle[k] = ' ';
+			LigneArrangement l;
+			l.nom = mots[0];
+			l.fichier = mots[1];
+			l.x = xCm * 0.01f;
+			l.z = zCm * 0.01f;
+			l.quarts = (int32(rotation + 0.5f) / 90) & 3;
+			l.fixe = Egal(mots[5], "fixe");
+			l.libelle = (n >= 7) ? mots[6] : mots[0];
+			for (uint32 k = 0; k < l.libelle.Length(); ++k) {
+				if (l.libelle[k] == '_') l.libelle[k] = ' ';
 			}
+			lignes.PushBack(l);
+		});
+		return true;
+	}
+
+	bool Objets::Charger(const char *arrangement) {
+		NkVector<LigneArrangement> lignes;
+		uint32 illisibles = 0;
+		if (!LireArrangement(arrangement, lignes, illisibles)) {
+			logger.Errorf("[objets] arrangement introuvable : %s", arrangement);
+			return false;
+		}
+		mObjets.Clear();
+		bool ok = true;
+		for (uint32 i = 0; i < lignes.Size(); ++i) {
+			Objet objet;
+			objet.nom = lignes[i].nom;
+			objet.fichier = lignes[i].fichier;
+			objet.libelle = lignes[i].libelle;
+			objet.position = NkVec3f(lignes[i].x, 0.f, lignes[i].z);
+			objet.quartsDeTour = lignes[i].quarts;
+			objet.fixe = lignes[i].fixe;
 			if (!ChargerObj(objet)) {
 				ok = false;
-				return;
+				continue;
 			}
-			logger.Infof("[objets] %s : %u sommets, %u aretes, %s", objet.nom.CStr(), uint32(objet.sommets.Size()),
-						 uint32(objet.aretes.Size() / 2), objet.fixe ? "fixe" : "mobile");
+			logger.Infof("[objets] %s : %u sommets, %u aretes, %u faces, %s", objet.nom.CStr(),
+						 uint32(objet.sommets.Size()), uint32(objet.aretes.Size() / 2), uint32(objet.faces.Size()),
+						 objet.fixe ? "fixe" : "mobile");
 			mObjets.PushBack(objet);
-		});
+		}
 		logger.Infof("[objets] %u objet(s) charge(s) depuis %s", uint32(mObjets.Size()), arrangement);
 		return ok && !mObjets.Empty();
 	}

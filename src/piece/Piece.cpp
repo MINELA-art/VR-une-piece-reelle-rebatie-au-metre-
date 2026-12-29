@@ -68,6 +68,9 @@ namespace fournil {
 			else if (MemeMot(cle, "fenetre_hauteur")) c.fenetreHauteur = m;
 			else if (MemeMot(cle, "fenetre_allege")) c.fenetreAllege = m;
 			else if (MemeMot(cle, "fenetre_depuis_mur_porte")) c.fenetreDepuisMurPorte = cm < 0.f ? -1.f : m;
+			else if (MemeMot(cle, "carreau_largeur")) c.carreauLargeur = m;
+			else if (MemeMot(cle, "carreau_hauteur")) c.carreauHauteur = m;
+			else if (MemeMot(cle, "carrelage_hauteur")) c.carrelageHauteur = m;
 			else if (MemeMot(cle, "ipd_mm")) c.ipdMm = cm;
 			else logger.Warnf("piece.txt : cle inconnue '%s'", cle);
 		}

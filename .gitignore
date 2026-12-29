@@ -35,3 +35,5 @@ Thumbs.db
 logs/
 # Cache de Jenga
 .jenga/
+# La pièce gardée par la personne servie (touche G) : propre à chaque machine
+data/arrangement_garde.txt
