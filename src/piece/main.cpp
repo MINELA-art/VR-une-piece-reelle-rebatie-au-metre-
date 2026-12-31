@@ -5,7 +5,7 @@
 // Touches : souris = tourner la tête (simulateur NKXR) ;
 //   E = saisir / poser le meuble visé, R = tourner le meuble tenu,
 //   T = se téléporter au point du sol visé ; N = rejouer la fournée ;
-//   G = garder la pièce, L = recharger la pièce gardée, O = l'arrangement d'origine ;
+//   G = garder la pièce, L = la recharger, O = revenir à l'arrangement d'origine ;
 //   '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 //
 // Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
@@ -16,7 +16,8 @@
 //   --trace lisse|brut   le trajet au sol, propre ou point par point ;
 //   --essai-trajet 1   un trajet fabriqué, de longueur connue (mesures) ;
 //   --plein 0|1   le fil de fer d'avant S5, ou murs et meubles pleins ;
-//   --garde FICHIER, --arrangement garde|origine, --essai-garde 1   la pièce gardée ;
+//   --garde 0   partir de l'arrangement d'origine, sans la pièce gardée ;
+//   --essai-garde 1   vérifie l'enregistrement et le rechargement ;
 //   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau ;
 //   --mesure-latence FICHIER   y ajoute l'aller-retour mesuré.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
@@ -34,6 +35,7 @@
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 
 #include "DessinTrajet.h"
+#include "EssaiGarde.h"
 #include "EssaiTrajet.h"
 #include "Fournee.h"
 #include "Interaction.h"
@@ -64,22 +66,18 @@ namespace {
 		fournil::Zone zone;
 	};
 
-	// Ce qui est demandé à la pièce gardée, pour cette image.
-	struct DemandesGarde {
-		bool garder = false;
-		bool recharger = false;
-		bool origine = false;
-	};
+	// Ce que l'on demande à la sauvegarde pour cette image.
+	enum class Garde { RIEN, GARDER, RECHARGER, ORIGINE };
 
-	// Une touche : G / L / O gardent et rechargent la pièce, E / R / T deviennent des commandes, '=' / '-' règlent
-	// l'IPD, Échap demande l'arrêt.
+	// Une touche : E / R / T deviennent des commandes, G / L / O gardent ou
+	// remettent la pièce, '=' / '-' règlent l'IPD, Échap demande l'arrêt.
 	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, fournil::Commandes &commandes, bool &tourne,
-				bool &rejouer, DemandesGarde &garde) {
+				bool &rejouer, Garde &garde) {
 		switch (evenement.GetKey()) {
 			case NkKey::NK_N: rejouer = true; break;
-			case NkKey::NK_G: garde.garder = true; break;
-			case NkKey::NK_L: garde.recharger = true; break;
-			case NkKey::NK_O: garde.origine = true; break;
+			case NkKey::NK_G: garde = Garde::GARDER; break;
+			case NkKey::NK_L: garde = Garde::RECHARGER; break;
+			case NkKey::NK_O: garde = Garde::ORIGINE; break;
 			case NkKey::NK_E: commandes.saisir = true; break;
 			case NkKey::NK_R: commandes.tourner = true; break;
 			case NkKey::NK_T: commandes.teleporter = true; break;
@@ -88,6 +86,24 @@ namespace {
 			case NkKey::NK_ESCAPE: tourne = false; break;
 			default: break;
 		}
+	}
+
+	// Garder, recharger ou revenir au départ : jamais avec un meuble en main.
+	void AppliquerGarde(Garde garde, fournil::Sauvegarde &sauvegarde, fournil::Objets &objets,
+						fournil::Interaction &interaction, const fournil::Cotes &cotes) {
+		if (garde == Garde::RIEN) return;
+		if (interaction.Tenu() >= 0) {
+			interaction.Dire("Posez d'abord le meuble (E).");
+			return;
+		}
+		if (garde == Garde::ORIGINE) {
+			sauvegarde.RevenirOrigine(objets);
+			interaction.Dire("Meubles remis au depart.");
+			return;
+		}
+		if (garde == Garde::GARDER) (void)sauvegarde.Garder(objets, cotes);
+		else (void)sauvegarde.Recharger(objets, cotes);
+		interaction.Dire(sauvegarde.Message().CStr());
 	}
 
 } // namespace
@@ -112,17 +128,14 @@ int nkmain(const NkEntryState &state) {
 	}
 	fournil::Interaction interaction;
 
-	// La pièce gardée : au lancement, elle revient telle qu'on l'a laissée.
+	// La pièce gardée la dernière fois revient toute seule (S5).
 	fournil::Sauvegarde sauvegarde;
-	NkString fichierGarde = options.garde;
-	// L'essai ne doit pas écraser la pièce gardée par la personne servie.
-	if (options.essaiGarde && fichierGarde.Empty()) fichierGarde = "logs/essai_arrangement.txt";
-	sauvegarde.Preparer(objets, fichierGarde);
-	NkString messageGarde;
-	if (options.essaiGarde) (void)sauvegarde.Essayer(objets, piece.LesCotes());
-	else if (!options.origine && sauvegarde.Existe()) {
-		(void)sauvegarde.Recharger(objets, piece.LesCotes(), messageGarde);
-		interaction.Annoncer(messageGarde.CStr());
+	sauvegarde.RetenirOrigine(objets);
+	if (options.essaiGarde) {
+		(void)fournil::EssayerGarde(objets, piece.LesCotes());
+	}
+	else if (options.garde && sauvegarde.Existe()) {
+		AppliquerGarde(Garde::RECHARGER, sauvegarde, objets, interaction, piece.LesCotes());
 	}
 
 	// La fournée (data/fournee.txt) et le trajet de la tête pendant la fournée.
@@ -145,7 +158,7 @@ int nkmain(const NkEntryState &state) {
 	son.Demarrer(sourceFour);
 
 	NkWindowConfig cfg;
-	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | G : garder | L : relire | Echap : quitter";
+	cfg.title = "Fournil VR - souris : regarder | E : saisir/poser | R : tourner | T : se teleporter | G : garder | L : recharger | Echap : quitter";
 	cfg.width = options.largeur;
 	cfg.height = options.hauteur;
 	cfg.centered = true;
@@ -235,7 +248,7 @@ int nkmain(const NkEntryState &state) {
 	bool lisibiliteNotee = false;
 	while (tourne && fenetre.IsOpen()) {
 		fournil::Commandes commandes;
-		DemandesGarde garde;
+		Garde garde = Garde::RIEN;
 		bool rejouer = image == 0; // la fournée démarre seule à la première image
 		NkEvent *ev = nullptr;
 		while (NkEvents().PollEvent(ev)) {
@@ -257,23 +270,9 @@ int nkmain(const NkEntryState &state) {
 		if (!tete.MettreAJour()) break;
 		commandes.saisir = commandes.saisir || tete.ActionSaisir();
 		commandes.teleporter = commandes.teleporter || tete.ActionTeleporter();
-		if (garde.garder || garde.recharger || garde.origine) {
-			if (interaction.Tenu() >= 0) {
-				messageGarde = "Posez d'abord le meuble (E).";
-			}
-			else if (garde.garder) {
-				(void)sauvegarde.Garder(objets, messageGarde);
-			}
-			else if (garde.recharger) {
-				(void)sauvegarde.Recharger(objets, c, messageGarde);
-			}
-			else {
-				sauvegarde.Origine(objets, messageGarde);
-			}
-			interaction.Annoncer(messageGarde.CStr());
-		}
 		if (tete.PoseValide()) {
 			interaction.MettreAJour(tete.CentreTete(), tete.Regard(), commandes, objets, c, tete);
+			AppliquerGarde(garde, sauvegarde, objets, interaction, c);
 			son.Ecouter(tete.CentreTete(), tete.Regard(), tete.Haut());
 
 			// La fournée : on enregistre le trajet tant qu'elle n'est pas finie.

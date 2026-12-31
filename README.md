@@ -42,13 +42,12 @@ ou, depuis la racine du dépôt : `Build\Bin\Release-Windows\Piece\Piece.exe` (o
 | `--vsync 0` ou `1` | ne pas attendre l'écran, ou l'attendre (1, par défaut) |
 | `--optim 0` ou `1` | le dessin d'avant S4, ou le dessin optimisé (1, par défaut) |
 | `--prediction 0` ou `1` | la pose de l'image d'avant, ou la pose prédite pour l'instant d'affichage (1, par défaut) |
+| `--garde 0` ou `1` | partir de l'arrangement d'origine, ou de la pièce gardée s'il y en a une (1, par défaut) |
 | `--mesure FICHIER` | ajouter les temps d'image à ce fichier |
 | `--trace lisse` ou `brut` | le trajet au sol : la ligne propre (par défaut), ou un segment par image |
 | `--essai-trajet 1` | un trajet fabriqué, de longueur connue, pour les mesures |
 | `--plein 0` ou `1` | tout en fil de fer (l'aspect d'avant S5), ou murs carrelés et meubles pleins (1, par défaut) |
-| `--arrangement garde` ou `origine` | au lancement : la pièce gardée (par défaut), ou l'arrangement d'origine |
-| `--garde FICHIER` | le fichier de la pièce gardée (`data/arrangement_garde.txt` par défaut) |
-| `--essai-garde 1` | vérifier l'enregistrement et le rechargement, puis quitter |
+| `--essai-garde 1` | vérifier l'enregistrement et le rechargement au lancement (résultat dans `logs/`) |
 | `--mesure-latence FICHIER` | avec `--role`, ajouter la latence mesurée à ce fichier en quittant |
 | `--fenetre 800x400` | taille de la fenêtre |
 | `--discret 1` | fenêtre de mesure : ne prend pas le clavier et reste au-dessus |
@@ -94,10 +93,10 @@ Le programme lit les cotes dans `data/piece.txt`, construit la pièce, vérifie 
 | `E` | saisir le meuble visé (jaune) / le poser au point du sol regardé |
 | `R` | tourner d'un quart de tour le meuble tenu |
 | `T` | se téléporter au point du sol visé (cercle bleu) |
-| `G` | garder la pièce : la place des meubles est écrite dans un fichier |
-| `L` | relire la pièce gardée |
-| `O` | remettre l'arrangement d'origine (le fichier gardé n'est pas effacé) |
 | `=` / `-` | écart interpupillaire +1 mm / -1 mm (50 à 80 mm) |
+| `G` | garder la pièce : la place des meubles est écrite dans `data/arrangement_garde.txt` |
+| `L` | recharger la pièce gardée (elle revient aussi toute seule au lancement) |
+| `O` | remettre les meubles à l'arrangement d'origine, `data/arrangement.txt` |
 | `N` | rejouer la fournée depuis le début |
 | Échap | quitter |
 

@@ -51,9 +51,7 @@ namespace fournil {
 			else if (nom == "--port" && nombre && n >= 1 && n <= 65534) port = uint32(n);
 			else if (nom == "--mesure") mesure = valeur;
 			else if (nom == "--mesure-latence") latence = valeur;
-			else if (nom == "--garde") garde = valeur;
-			else if (nom == "--arrangement" && valeur == "garde") origine = false;
-			else if (nom == "--arrangement" && valeur == "origine") origine = true;
+			else if (nom == "--garde" && nombre && n <= 1) garde = (n == 1);
 			else if (nom == "--essai-garde" && nombre && n <= 1) essaiGarde = (n == 1);
 			else if (nom == "--plein" && nombre && n <= 1) plein = (n == 1);
 			else if (nom == "--trace" && valeur == "lisse") traceBrute = false;

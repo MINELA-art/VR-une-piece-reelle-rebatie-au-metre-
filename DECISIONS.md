@@ -107,14 +107,6 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Choix :** B.
 - **Raison :** le même trajet donne 14,39 m (0,07 m de moins que le vrai) avec 139 points au lieu de 3185. Se balancer sur place n'ajoute presque rien, car 10 cm est plus grand que les balancements lissés. L'arrêt gardé est nécessaire : sans lui, il manquait jusqu'à 10 cm à l'aller et autant au retour, à chaque poste. Le lissage est court (0,15 s), car un lissage plus long coupe les virages. Une téléportation (plus de 50 cm en une image) n'est pas lissée. Le trajet d'essai est une formule, pas une vraie personne : la mesure sur une vraie marche reste à faire avec la personne servie. L'ancien dessin reste accessible par `--trace brut`, pour la mesure avant / après (MESURES.md).
 
-## S5 — 29 décembre 2026 : garder et recharger la pièce
-
-- **Problème :** la personne servie déplace ses meubles, ferme le programme, et doit retrouver sa pièce comme elle l'a laissée.
-- **Option A :** réécrire `data/arrangement.txt` à chaque enregistrement.
-- **Option B :** écrire un deuxième fichier, `data/arrangement_garde.txt`, dans le même format, et ne jamais toucher à l'arrangement d'origine.
-- **Choix :** B.
-- **Raison :** l'arrangement d'origine est le vrai fournil : il sert de point de comparaison pour les trajets, il ne doit pas se perdre. Le même format se lit et se corrige dans un éditeur de texte. L'enregistrement passe par un fichier provisoire, relu avant de remplacer l'ancien. Le rechargement est tout ou rien : un fichier illisible, un meuble hors de la pièce ou deux meubles qui se touchent, et rien ne bouge. Le four et le pétrin restent fixes, quoi que dise le fichier. Le fichier gardé appartient à chaque machine : il n'est pas versionné.
-
 ## S5 — 29 décembre 2026 : l'aspect des murs et les meubles pleins
 
 - **Problème :** en fil de fer sur fond noir, la pièce ne ressemble pas au fournil. NkRender2D ne pose une image que sur un rectangle de l'écran, pas sur un mur vu en perspective.
@@ -131,3 +123,19 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** mesurer l'aller-retour : l'autre renvoie l'heure reçue avec le temps pendant lequel il l'a gardée, et on compare avec sa propre horloge.
 - **Choix :** B.
 - **Raison :** une seule horloge sert, il n'y a rien à accorder, et aucun paquet n'est ajouté : l'écho voyage avec les poses. Limite : l'aller simple n'est qu'estimé (la moitié), et les paquets sont lus une fois par image, donc l'attente de l'image suivante est comptée.
+
+## S5 — 31 décembre 2026 : comment la pièce se garde (William)
+
+- **Problème :** la personne servie déplace des meubles pour essayer un arrangement. Il doit rester d'un lancement à l'autre, sans perdre l'arrangement réel du fournil, qui sert de point de comparaison.
+- **Option A :** réécrire `data/arrangement.txt` à chaque fois. Un seul fichier, mais l'arrangement d'origine est perdu au premier enregistrement, et les commentaires du fichier aussi.
+- **Option B :** écrire les places dans un second fichier, `data/arrangement_garde.txt`, quand on appuie sur `G`. L'origine n'est jamais modifiée.
+- **Choix :** B.
+- **Raison :** `O` remet toujours les meubles comme dans le vrai fournil, et `L` reprend la pièce gardée ; elle revient aussi toute seule au lancement. On garde avec une touche, et pas à chaque meuble posé, pour qu'un essai raté n'efface pas un bon arrangement. Le fichier est écrit à part puis relu avant de remplacer l'ancien : si l'écriture échoue, l'ancien reste. Un fichier abîmé, ou qui met un meuble hors de la pièce ou dans un autre, est refusé en entier et rien ne bouge. Les places sont écrites au millimètre près, bien en dessous des 2 cm de tolérance de la pièce. Le fichier gardé n'est pas dans le dépôt : chacun a le sien, et les mesures partent de l'arrangement d'origine avec `--garde 0`.
+
+## S5 — 31 décembre 2026 : une seule sauvegarde pour deux versions
+
+- **Problème :** Ornela (29 décembre) et William (31 décembre) ont écrit chacun l'enregistrement de la pièce, avec les mêmes touches G, L et O, le même fichier gardé, mais deux formats et deux classes du même nom. Ensemble, le programme ne se construit pas.
+- **Option A :** garder la version d'Ornela, au format complet de `data/arrangement.txt`.
+- **Option B :** garder la version de William, qui n'écrit que les places, et lui appliquer l'essai automatique d'Ornela (`--essai-garde 1`).
+- **Choix :** B.
+- **Raison :** les deux versions font le même travail et vérifient les mêmes choses. Un fichier qui ne contient que les places est plus court à lire, et ne répète pas ce que dit déjà l'arrangement d'origine. L'essai automatique sert de contrôle à chaque changement. Le reste d'Ornela (murs, meubles pleins, latence) est gardé sans changement. Les mesures partent de l'arrangement d'origine avec `--garde 0`. La première version d'Ornela reste dans l'historique (commit da5e1a2).

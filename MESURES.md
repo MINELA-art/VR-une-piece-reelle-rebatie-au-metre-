@@ -121,19 +121,23 @@ Le même trajet fabriqué (`--essai-trajet 1`), en stéréo : avant, un segment 
 
 | Date | Membre | Mesure | Résultat |
 |---|---|---|---|
-| 29/12/2026 | Ornela | écart maximal après rechargement (3 meubles) | 0,000 mm, rotations justes |
-| 29/12/2026 | Ornela | fichiers faux refusés (hors de la pièce, meubles qui se touchent, illisible) | 3 sur 3 |
+| 29/12/2026 | Ornela | première version (da5e1a2) : écart maximal après rechargement (3 meubles) | 0,000 mm, rotations justes |
+| 29/12/2026 | Ornela | première version : fichiers faux refusés (hors de la pièce, meubles qui se touchent, illisible) | 3 sur 3 |
+| 31/12/2026 | Ornela | version réunie (sauvegarde de William) : écart maximal après rechargement (3 meubles) | 0,350 mm, rotations justes |
+| 31/12/2026 | Ornela | version réunie : fichiers faux refusés | 3 sur 3 |
+
+La version réunie écrit les places au millimètre, la première les écrivait au dixième de millimètre : l'écart passe de 0,000 à 0,350 mm. Mesures lancées avec l'outil d'IA sur la machine d'Ornela.
 
 ## S5 : le coût des murs et des meubles pleins
 
-Machine d'Ornela, **sur batterie**, stéréo, même protocole S4 avec en plus `--arrangement origine`, en alternant `--plein 0` et `--plein 1`. Le chiffre retenu est la médiane de 3 lancements (`mesures/s5_fil_de_fer.txt`, `mesures/s5_plein.txt`).
+Machine d'Ornela, **sur batterie**, stéréo, même protocole S4 avec en plus `--garde 0` (à cette date : `--arrangement origine`), en alternant `--plein 0` et `--plein 1`. Le chiffre retenu est la médiane de 3 lancements (`mesures/s5_fil_de_fer.txt`, `mesures/s5_plein.txt`).
 
 | Date | Membre | Mesure | Fil de fer (ms) | Plein (ms) |
 |---|---|---|---|---|
 | 29/12/2026 | Ornela | dessin CPU | 0,1289 | 1,0925 |
 | 29/12/2026 | Ornela | total de l'image | 2,0741 | 2,0280 |
 
-Le dessin plein coûte environ 1 ms de calcul de plus. Le total ne le montre pas : il varie davantage d'un lancement à l'autre. Avec les réglages par défaut (Vulkan, synchronisation verticale), un lancement de chaque donne 16,38 et 16,11 ms par image : les 60 images par seconde sont tenues. Pour refaire les mesures de S4 avec cette version, ajouter `--plein 0 --arrangement origine`.
+Le dessin plein coûte environ 1 ms de calcul de plus. Le total ne le montre pas : il varie davantage d'un lancement à l'autre. Avec les réglages par défaut (Vulkan, synchronisation verticale), un lancement de chaque donne 16,38 et 16,11 ms par image : les 60 images par seconde sont tenues. Pour refaire les mesures de S4 avec cette version, ajouter `--plein 0 --garde 0`.
 
 ## S5 : la latence entre deux programmes
 
@@ -149,6 +153,17 @@ Aller-retour d'une pose, mesuré par le programme (`--mesure-latence`), environ 
 | à faire | Ornela et William | **deux machines** | | |
 
 **Lecture.** Sur une seule machine, le réseau ne prend presque rien (0,12 ms au minimum) ; ce qu'on mesure est surtout l'attente de l'image suivante, 16,7 ms à 60 images par seconde, de chaque côté. La médiane change donc d'un lancement à l'autre, selon le décalage entre les deux programmes : un seul lancement ne suffit pas. Les étapes pour deux machines sont dans le README.
+
+## La pièce gardée et rechargée (S5)
+
+Mesuré par le programme (`src/interaction/Sauvegarde.cpp`) : quand on appuie sur `G`, il écrit la place des cinq meubles dans `data/arrangement_garde.txt`, relit ce fichier et compare. L'écart est la distance au sol entre la place dans la scène et la place relue ; le chiffre est celui du meuble le plus décalé, écrit dans `logs/app.log` (ligne `[garde]`). La table a été déplacée à la main (`E`), les autres meubles sont restés à leur place.
+
+| Date | Membre | Machine | Mesure | Résultat |
+|---|---|---|---|---|
+| 31/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), Vulkan, Release | plus grand écart entre la place gardée et la place relue, 5 meubles | 0,55 mm |
+| 31/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), Vulkan, Release | la table, déplacée de 108 cm, après fermeture et relance | revenue en (207,6 cm, -92,3 cm), la place écrite dans le fichier |
+
+**Lecture.** L'écart vient de l'arrondi : le fichier est écrit au millimètre, donc un meuble peut bouger d'environ 0,7 mm au plus (0,5 mm dans chaque sens). C'est loin des 2 cm de tolérance de la pièce.
 
 ## Précision de la pièce (cotes réelles / cotes dans la scène)
 
