@@ -5,6 +5,7 @@
 // Touches : souris = tourner la tête (simulateur NKXR) ;
 //   E = saisir / poser le meuble visé, R = tourner le meuble tenu,
 //   T = se téléporter au point du sol visé ; N = rejouer la fournée ;
+//   G = garder la pièce, L = la recharger, O = revenir à l'arrangement d'origine ;
 //   '=' / '-' règlent l'écart interpupillaire (±1 mm), Échap quitte.
 //
 // Arguments (facultatifs, voir Options.h) : --images N   s'arrête seul après
@@ -14,6 +15,7 @@
 //   --discret 1   la fenêtre ne prend pas le clavier et reste visible ;
 //   --trace lisse|brut   le trajet au sol, propre ou point par point ;
 //   --essai-trajet 1   un trajet fabriqué, de longueur connue (mesures) ;
+//   --garde 0   partir de l'arrangement d'origine, sans la pièce gardée ;
 //   --role guide|servie --pair 127.0.0.1 --port 47067   deux têtes en réseau.
 // Variables : NK_GFX_BACKEND choisit l'API graphique, NK_GPU la carte.
 // =============================================================================
@@ -39,6 +41,7 @@
 #include "Piece.h"
 #include "Rendu.h"
 #include "Reseau.h"
+#include "Sauvegarde.h"
 #include "SonPlace.h"
 #include "TempsImage.h"
 #include "Tete.h"
@@ -59,12 +62,18 @@ namespace {
 		fournil::Zone zone;
 	};
 
-	// Une touche : E / R / T deviennent des commandes, '=' / '-' règlent
-	// l'IPD, Échap demande l'arrêt.
+	// Ce que l'on demande à la sauvegarde pour cette image.
+	enum class Garde { RIEN, GARDER, RECHARGER, ORIGINE };
+
+	// Une touche : E / R / T deviennent des commandes, G / L / O gardent ou
+	// remettent la pièce, '=' / '-' règlent l'IPD, Échap demande l'arrêt.
 	void Touche(const NkKeyPressEvent &evenement, fournil::Tete &tete, fournil::Commandes &commandes, bool &tourne,
-				bool &rejouer) {
+				bool &rejouer, Garde &garde) {
 		switch (evenement.GetKey()) {
 			case NkKey::NK_N: rejouer = true; break;
+			case NkKey::NK_G: garde = Garde::GARDER; break;
+			case NkKey::NK_L: garde = Garde::RECHARGER; break;
+			case NkKey::NK_O: garde = Garde::ORIGINE; break;
 			case NkKey::NK_E: commandes.saisir = true; break;
 			case NkKey::NK_R: commandes.tourner = true; break;
 			case NkKey::NK_T: commandes.teleporter = true; break;
@@ -73,6 +82,24 @@ namespace {
 			case NkKey::NK_ESCAPE: tourne = false; break;
 			default: break;
 		}
+	}
+
+	// Garder, recharger ou revenir au départ : jamais avec un meuble en main.
+	void AppliquerGarde(Garde garde, fournil::Sauvegarde &sauvegarde, fournil::Objets &objets,
+						fournil::Interaction &interaction, const fournil::Cotes &cotes) {
+		if (garde == Garde::RIEN) return;
+		if (interaction.Tenu() >= 0) {
+			interaction.Dire("Posez d'abord le meuble (E).");
+			return;
+		}
+		if (garde == Garde::ORIGINE) {
+			sauvegarde.RevenirOrigine(objets);
+			interaction.Dire("Meubles remis au depart.");
+			return;
+		}
+		if (garde == Garde::GARDER) (void)sauvegarde.Garder(objets, cotes);
+		else (void)sauvegarde.Recharger(objets, cotes);
+		interaction.Dire(sauvegarde.Message().CStr());
 	}
 
 } // namespace
@@ -96,6 +123,13 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 	}
 	fournil::Interaction interaction;
+
+	// La pièce gardée la dernière fois revient toute seule (S5).
+	fournil::Sauvegarde sauvegarde;
+	sauvegarde.RetenirOrigine(objets);
+	if (options.garde && sauvegarde.Existe()) {
+		AppliquerGarde(Garde::RECHARGER, sauvegarde, objets, interaction, piece.LesCotes());
+	}
 
 	// La fournée (data/fournee.txt) et le trajet de la tête pendant la fournée.
 	fournil::Fournee fournee;
@@ -205,11 +239,12 @@ int nkmain(const NkEntryState &state) {
 	bool lisibiliteNotee = false;
 	while (tourne && fenetre.IsOpen()) {
 		fournil::Commandes commandes;
+		Garde garde = Garde::RIEN;
 		bool rejouer = image == 0; // la fournée démarre seule à la première image
 		NkEvent *ev = nullptr;
 		while (NkEvents().PollEvent(ev)) {
 			if (ev->As<NkWindowCloseEvent>() != nullptr) tourne = false;
-			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer);
+			if (const auto *touche = ev->As<NkKeyPressEvent>()) Touche(*touche, tete, commandes, tourne, rejouer, garde);
 		}
 		if (rejouer && options.essaiTrajet) {
 			const float32 vraie = fournil::JouerEssai(trajet);
@@ -228,6 +263,7 @@ int nkmain(const NkEntryState &state) {
 		commandes.teleporter = commandes.teleporter || tete.ActionTeleporter();
 		if (tete.PoseValide()) {
 			interaction.MettreAJour(tete.CentreTete(), tete.Regard(), commandes, objets, c, tete);
+			AppliquerGarde(garde, sauvegarde, objets, interaction, c);
 			son.Ecouter(tete.CentreTete(), tete.Regard(), tete.Haut());
 
 			// La fournée : on enregistre le trajet tant qu'elle n'est pas finie.

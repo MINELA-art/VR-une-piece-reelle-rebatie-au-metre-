@@ -17,6 +17,7 @@ namespace fournil {
 			"R : tourner le meuble que vous tenez.",
 			"T : aller au cercle bleu, sur le sol.",
 			"Le four et le petrin sont fixes.",
+			"G : garder. L : recharger. O : depart.",
 		};
 
 		// Couleurs du texte : 0xRRGGBBAA.

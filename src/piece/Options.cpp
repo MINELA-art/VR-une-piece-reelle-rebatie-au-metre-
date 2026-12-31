@@ -45,6 +45,7 @@ namespace fournil {
 			else if (nom == "--fenetre" && Taille(valeur, largeur, hauteur)) continue;
 			else if (nom == "--discret" && nombre && n <= 1) discret = (n == 1);
 			else if (nom == "--prediction" && nombre && n <= 1) prediction = (n == 1);
+			else if (nom == "--garde" && nombre && n <= 1) garde = (n == 1);
 			else if (nom == "--role" && valeur == "guide") role = RoleReseau::GUIDE;
 			else if (nom == "--role" && valeur == "servie") role = RoleReseau::SERVIE;
 			else if (nom == "--pair") pair = valeur;

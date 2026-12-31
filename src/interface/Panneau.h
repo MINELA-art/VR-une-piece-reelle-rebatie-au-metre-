@@ -21,9 +21,9 @@ namespace fournil {
 
 	class Panneau {
 		public:
-			static constexpr uint32 kLignesFixes = 6;
+			static constexpr uint32 kLignesFixes = 7;
 			static constexpr float32 kLargeur = 1.40f;     // mètres
-			static constexpr float32 kHauteur = 1.20f;     // 0,95 m + 2 lignes de fournée
+			static constexpr float32 kHauteur = 1.32f;     // 0,95 m + 2 lignes de fournée + 1 ligne pour garder la pièce (S5)
 			static constexpr float32 kBas = 1.50f;         // hauteur du bas du panneau
 			static constexpr float32 kHauteurLettres = 0.065f;
 			static constexpr float32 kInterligne = 0.12f;

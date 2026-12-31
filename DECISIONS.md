@@ -106,3 +106,11 @@ Au moins une décision par semaine : le problème, deux options, le choix, la ra
 - **Option B :** lisser, puis ne garder un point que tous les 10 cm, et garder une fois l'endroit de chaque arrêt.
 - **Choix :** B.
 - **Raison :** le même trajet donne 14,39 m (0,07 m de moins que le vrai) avec 139 points au lieu de 3185. Se balancer sur place n'ajoute presque rien, car 10 cm est plus grand que les balancements lissés. L'arrêt gardé est nécessaire : sans lui, il manquait jusqu'à 10 cm à l'aller et autant au retour, à chaque poste. Le lissage est court (0,15 s), car un lissage plus long coupe les virages. Une téléportation (plus de 50 cm en une image) n'est pas lissée. Le trajet d'essai est une formule, pas une vraie personne : la mesure sur une vraie marche reste à faire avec la personne servie. L'ancien dessin reste accessible par `--trace brut`, pour la mesure avant / après (MESURES.md).
+
+## S5 — 31 décembre 2026 : comment la pièce se garde (William)
+
+- **Problème :** la personne servie déplace des meubles pour essayer un arrangement. Il doit rester d'un lancement à l'autre, sans perdre l'arrangement réel du fournil, qui sert de point de comparaison.
+- **Option A :** réécrire `data/arrangement.txt` à chaque fois. Un seul fichier, mais l'arrangement d'origine est perdu au premier enregistrement, et les commentaires du fichier aussi.
+- **Option B :** écrire les places dans un second fichier, `data/arrangement_garde.txt`, quand on appuie sur `G`. L'origine n'est jamais modifiée.
+- **Choix :** B.
+- **Raison :** `O` remet toujours les meubles comme dans le vrai fournil, et `L` reprend la pièce gardée ; elle revient aussi toute seule au lancement. On garde avec une touche, et pas à chaque meuble posé, pour qu'un essai raté n'efface pas un bon arrangement. Le fichier est écrit à part puis relu avant de remplacer l'ancien : si l'écriture échoue, l'ancien reste. Un fichier abîmé, ou qui met un meuble hors de la pièce ou dans un autre, est refusé en entier et rien ne bouge. Les places sont écrites au millimètre près, bien en dessous des 2 cm de tolérance de la pièce. Le fichier gardé n'est pas dans le dépôt : chacun a le sien, et les mesures partent de l'arrangement d'origine avec `--garde 0`.
