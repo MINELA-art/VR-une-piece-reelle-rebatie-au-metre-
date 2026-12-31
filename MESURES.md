@@ -115,6 +115,17 @@ Le même trajet fabriqué (`--essai-trajet 1`), en stéréo : avant, un segment 
 | 24/12/2026 | William | lignes dessinées par image | 3249 |  373 |
 |  24/12/2026| William | longueur du trajet (m), pour 14,46 m vrais | 19,18 | 14,39 |
 
+## La pièce gardée et rechargée (S5)
+
+Mesuré par le programme (`src/interaction/Sauvegarde.cpp`) : quand on appuie sur `G`, il écrit la place des cinq meubles dans `data/arrangement_garde.txt`, relit ce fichier et compare. L'écart est la distance au sol entre la place dans la scène et la place relue ; le chiffre est celui du meuble le plus décalé, écrit dans `logs/app.log` (ligne `[garde]`). La table a été déplacée à la main (`E`), les autres meubles sont restés à leur place.
+
+| Date | Membre | Machine | Mesure | Résultat |
+|---|---|---|---|---|
+| 31/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), Vulkan, Release | plus grand écart entre la place gardée et la place relue, 5 meubles | 0,55 mm |
+| 31/12/2026 | William | Dell Latitude 5580 (i7-7820HQ / GeForce 940MX), Vulkan, Release | la table, déplacée de 108 cm, après fermeture et relance | revenue en (207,6 cm, -92,3 cm), la place écrite dans le fichier |
+
+**Lecture.** L'écart vient de l'arrondi : le fichier est écrit au millimètre, donc un meuble peut bouger d'environ 0,7 mm au plus (0,5 mm dans chaque sens). C'est loin des 2 cm de tolérance de la pièce.
+
 ## Précision de la pièce (cotes réelles / cotes dans la scène)
 
 Voir docs/PIECE.md.
