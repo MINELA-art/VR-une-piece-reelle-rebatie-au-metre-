@@ -45,11 +45,13 @@ namespace fournil {
 			const NkString &Message() const noexcept { return mMessage; }
 			uint32 Teleportations() const noexcept { return mTeleportations; }
 
+			// Affiche une phrase sur la dernière ligne du panneau.
+			void Dire(const char *texte);
+
 		private:
 			void Saisir(Objets &objets);
 			void Poser(Objets &objets);
 			bool Chevauche(const Objets &objets, int32 indice, const NkVec3f &centre) const;
-			void Dire(const char *texte);
 
 			int32 mVise = -1;
 			int32 mTenu = -1;

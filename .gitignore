@@ -35,3 +35,7 @@ Thumbs.db
 logs/
 # Cache de Jenga
 .jenga/
+
+# La pièce gardée par chacun (touche G)
+data/arrangement_garde.txt
+data/arrangement_garde.txt.essai
